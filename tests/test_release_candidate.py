@@ -17,7 +17,7 @@ from verify_public_stage import ROOT, SOURCE_FILES, verify_source
 
 
 class ReleaseCandidateTests(unittest.TestCase):
-    def test_public_reports_render_without_enabling_restricted_exhibits(self):
+    def test_all_routes_remain_held_without_authorization(self):
         app = AppTest.from_file(str(ROOT / "app.py"))
         self.assertEqual(len(ROUTES), 13)
         self.assertEqual(len(set(ROUTES)), 13)
@@ -31,27 +31,21 @@ class ReleaseCandidateTests(unittest.TestCase):
             for route in RESEARCH_ROUTES:
                 with self.subTest(route=route):
                     app.sidebar.button(key="nav_" + route).click().run(timeout=20)
-                    self.assert_public(app, route)
+                    self.assert_held(app, route)
             app.sidebar.button(key="nav_warehouse_track").click().run(timeout=20)
             for route in WAREHOUSE_ROUTES:
                 with self.subTest(route=route):
                     app.sidebar.button(key="nav_" + route).click().run(timeout=20)
-                    self.assert_public(app, route)
+                    self.assert_held(app, route)
             self.assertEqual(gate.call_count, 1)
 
-    def assert_public(self, app, route):
+    def assert_held(self, app, route):
         self.assertFalse(app.exception)
-        if route == "Executive Overview":
-            self.assertTrue(any('<h1>' in item.value for item in app.markdown))
-        else:
-            self.assertEqual(app.title[0].value, LABELS[route])
-        self.assertFalse(app.get("download_button"))
-        if route in RESEARCH_ROUTES:
-            self.assertFalse(app.get("plotly_chart"))
-            self.assertFalse(app.metric)
-            self.assertTrue(any("numerical results restricted" in item.value for item in app.markdown))
-        else:
-            self.assertTrue(app.get("plotly_chart"))
+        self.assertEqual(app.title[0].value, LABELS[route])
+        self.assertTrue(app.subheader)
+        self.assertEqual(app.info[0].value, PUBLIC_HOLD)
+        for kind in ("plotly_chart", "download_button", "dataframe", "table", "metric"):
+            self.assertFalse(app.get(kind))
 
     def test_only_data_foundation_dispatches_the_cfs_renderer(self):
         app = AppTest.from_file(str(ROOT / "app.py"))
@@ -64,8 +58,10 @@ class ReleaseCandidateTests(unittest.TestCase):
             self.assertFalse(app.exception)
             parse.assert_called_once_with(fixture)
             render.assert_called_once_with({}, ())
+            self.assertFalse(app.info)
+            self.assertIn("own publication clearance", app.caption[-1].value)
             app.sidebar.button(key="nav_Historical Demand").click().run(timeout=20)
-            self.assert_public(app, "Historical Demand")
+            self.assert_held(app, "Historical Demand")
             gate.assert_called_once()
             render.assert_called_once()
 
