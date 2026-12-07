@@ -2,3 +2,4 @@
 /docs/cfs_area_coverage_package.json text eol=lf
 /docs/analytical_runtime_pins.json text eol=lf
 /docs/evidence_scope_pins.json text eol=lf
+/public_reporting/*.json -text
