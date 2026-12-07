@@ -20,3 +20,7 @@ The chart describes counts of published estimate records by survey year and tran
 See the [navigation map](docs/NAVIGATION.md), [dashboard design](docs/DESIGN_SYSTEM.md) and [CFS release checkpoint](docs/CFS_AREA_COVERAGE_RELEASE.md).
 
 On Linux, after staging the runtime, use `python -B deployment/linux_smoke.py --runtime .render-preview` to check the guarded startup and all routes.
+
+## Release and recovery record
+
+The enhanced research-platform release was integrated in [PR #6](https://github.com/hyuntaepark-gh/Ai-Warehouse-Shipment-Forecasting/pull/6) and reverted in [PR #7](https://github.com/hyuntaepark-gh/Ai-Warehouse-Shipment-Forecasting/pull/7) after production rendering failed. The previous public application was restored and its 13 routes were checked in the browser. The [production release report](reports/production_release_report.md) records the evidence, recovery and remaining Render investigation. This documentation update preserves the restored application and deployment configuration.
