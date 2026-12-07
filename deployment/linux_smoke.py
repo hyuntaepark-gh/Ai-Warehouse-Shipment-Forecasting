@@ -49,137 +49,74 @@ def health_check(server):
 def live_session_check():
     from streamlit.proto.BackMsg_pb2 import BackMsg
     from streamlit.proto.ForwardMsg_pb2 import ForwardMsg
-    from release_policy import PUBLIC_HOLD
     from websockets.sync.client import connect
-
-    base = f"127.0.0.1:{PORT}"
-    cookie = SimpleCookie()
-    with urllib.request.urlopen(f"http://{base}/_stcore/health", timeout=3) as response:
-        for value in response.headers.get_all("Set-Cookie", []):
-            cookie.load(value)
-    token = cookie["_streamlit_xsrf"].value
-    headers = {"Cookie": "; ".join(f"{name}={item.coded_value}" for name, item in cookie.items())}
-    types = set()
-    found_hold = False
-    request = BackMsg()
-    request.rerun_script.SetInParent()
-    with connect(f"ws://{base}/_stcore/stream", origin=f"http://{base}",
-                 subprotocols=["streamlit", token], additional_headers=headers, open_timeout=10) as channel:
+    base=f"127.0.0.1:{PORT}";cookie=SimpleCookie()
+    with urllib.request.urlopen(f"http://{base}/_stcore/health",timeout=3) as response:
+        for value in response.headers.get_all("Set-Cookie",[]):cookie.load(value)
+    token=cookie['_streamlit_xsrf'].value if '_streamlit_xsrf' in cookie else ''
+    headers={"Cookie":"; ".join(f"{name}={item.coded_value}" for name,item in cookie.items())}
+    request=BackMsg();request.rerun_script.SetInParent();counts={};headline=False
+    with connect(f"ws://{base}/_stcore/stream",origin=f"http://{base}",subprotocols=["streamlit",token] if token else ["streamlit"],additional_headers=headers,open_timeout=15) as channel:
         channel.send(request.SerializeToString())
-        for _ in range(250):
-            frame = ForwardMsg.FromString(channel.recv(timeout=20))
-            kind = frame.WhichOneof("type")
-            if kind == "script_finished":
-                break
-            if kind != "delta" or not frame.delta.HasField("new_element"):
-                continue
-            element = frame.delta.new_element
-            types.add(element.WhichOneof("type"))
-            found_hold |= element.HasField("alert") and element.alert.body == PUBLIC_HOLD
-        else:
-            raise RuntimeError("The live Streamlit session did not finish.")
-    assert found_hold
-    assert not (types & {"arrow_data_frame", "arrow_table", "table", "download_button", "metric", "plotly_chart", "exception"})
+        for _ in range(500):
+            frame=ForwardMsg.FromString(channel.recv(timeout=30));kind=frame.WhichOneof("type")
+            if kind=='script_finished':break
+            if kind=='delta' and frame.delta.HasField('new_element'):
+                element=frame.delta.new_element;name=element.WhichOneof('type');counts[name]=counts.get(name,0)+1
+                headline |= element.HasField('markdown') and '12.48%' in element.markdown.body
+        else:raise RuntimeError('Live Streamlit session did not finish')
+    assert counts.get('plotly_chart')==1 and headline
+    assert not counts.get('exception') and not counts.get('download_button')
+    return {'charts':counts['plotly_chart'],'headline_present':headline,'exceptions':0,'downloads':0}
 
 
 def navigation_check():
+    from unittest.mock import patch
     from streamlit.testing.v1 import AppTest
-    from navigation import LABELS, RESEARCH_ROUTES, WAREHOUSE_ROUTES
-    from release_policy import PUBLIC_HOLD
-
-    app = AppTest.from_file(str(APP / "app.py")).run(timeout=30)
-    assert app.title[0].value == "Research Overview"
-    names = []
-    elapsed_ms = []
-
-    def visit(route):
-        started = time.perf_counter()
-        app.sidebar.button(key="nav_" + route).click().run(timeout=30)
-        elapsed_ms.append((time.perf_counter() - started) * 1000)
-        names.append(LABELS[route])
-        assert not app.exception, (route, app.exception)
-        assert len(app.title) == 1 and app.title[0].value == LABELS[route], route
-        assert len(app.info) == 1 and app.info[0].value == PUBLIC_HOLD, route
-        for element in ("metric", "plotly_chart", "dataframe", "table", "download_button", "selectbox"):
-            assert not app.get(element), (route, element)
-
-    for route in RESEARCH_ROUTES:
-        visit(route)
-    app.sidebar.button(key="nav_warehouse_track").click().run(timeout=30)
-    for route in WAREHOUSE_ROUTES:
-        visit(route)
-    app.sidebar.button(key="nav_research_track").click().run(timeout=30)
-    assert app.title[0].value == LABELS[RESEARCH_ROUTES[-1]]
-    app.sidebar.button(key="nav_warehouse_track").click().run(timeout=30)
-    assert app.title[0].value == LABELS[WAREHOUSE_ROUTES[-1]]
-    return names, round(sum(elapsed_ms) / len(elapsed_ms), 1), round(max(elapsed_ms), 1)
+    from navigation import LABELS,ROUTES,RESEARCH_ROUTES
+    rows=[];app=AppTest.from_file(str(APP/'app.py')).run(timeout=60)
+    with patch('pandas.read_csv',side_effect=AssertionError('Private CSV must not load')) as reads:
+        for route in ROUTES:
+            started=time.perf_counter();app.sidebar.button(key='nav_'+route).click().run(timeout=60)
+            assert not app.exception,route
+            assert app.title[0].value==LABELS[route]
+            assert not app.get('download_button')
+            if route in RESEARCH_ROUTES:assert not app.get('plotly_chart') and not app.metric
+            rows.append({'route':route,'charts':len(app.get('plotly_chart')),'tables':sum('<table' in x.value for x in app.markdown),'elapsed_ms':round((time.perf_counter()-started)*1000,2)})
+        assert reads.call_count==0
+    return rows
 
 
 def main():
     global APP
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--runtime", type=Path, default=APP, help="Freshly staged guarded runtime")
-    APP = parser.parse_args().runtime.resolve(strict=True)
-    sys.path.insert(0, str(APP))
-    os.environ["PORT"] = str(PORT)
-    if sys.platform != "linux" or sys.version_info[:3] != (3, 12, 10):
-        raise RuntimeError("Use Linux with the planned Python 3.12.10 runtime.")
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--runtime',type=Path,default=APP);parser.add_argument('--output',type=Path)
+    args=parser.parse_args();APP=args.runtime.resolve(strict=True);sys.path.insert(0,str(APP))
+    if sys.platform!='linux' or sys.version_info[:3]!=(3,12,10):raise RuntimeError('Use Linux Python3.12.10')
     for name in PROTECTED:
-        if (APP / name).exists():
-            raise RuntimeError(f"Private file or folder present: {name}")
-    from deployment.page_publication import cfs_area_plan
-    for filename in cfs_area_plan().files:
-        if (APP / filename).exists():
-            raise RuntimeError("A private CFS file is present in the runtime.")
-
-    env = os.environ.copy()
-    for name in ("CAPSTONE_DATA_DIR", "FINAL_RESEARCH_DATA_DIR", "PYTHONPATH", "PYTHONHOME"):
-        env.pop(name, None)
-        os.environ.pop(name, None)
-    env["PORT"] = str(PORT)
-    os.environ["WIQ_RELEASE_MODE"] = "public"
-    # The normal production launcher sets the service release mode and uses the assigned port.
-    server = subprocess.Popen([sys.executable, "run_dashboard.py", "render"], cwd=APP, env=env)
+        if (APP/name).exists():raise RuntimeError('Private input present in runtime')
+    from public_assets import NAMES,load_public,FROZEN
+    for name in NAMES:load_public(name)
+    env=os.environ.copy()
+    for key in ('CAPSTONE_DATA_DIR','FINAL_RESEARCH_DATA_DIR','PYTHONPATH','PYTHONHOME'):
+        env.pop(key,None);os.environ.pop(key,None)
+    env.update(PORT=str(PORT),WIQ_RELEASE_MODE='public',PYTHONDONTWRITEBYTECODE='1')
+    server=subprocess.Popen([sys.executable,'run_dashboard.py','render'],cwd=APP,env=env)
     try:
-        startup = health_check(server)
-        live_session_check()
-        names, average, longest = navigation_check()
-        for filename in cfs_area_plan().files:
-            for prefix in ("", "media/", "app/static/"):
-                url = f"http://127.0.0.1:{PORT}/{prefix}{filename}"
+        startup=health_check(server);live=live_session_check();routes=navigation_check();probes=0
+        for name in ('capstone_final_outputs/tables/common_model_comparison.csv','local_research_sources/analysis.ipynb','final_research_exports/metrics.csv','warehouse-iq-cfs-area.json'):
+            for prefix in ('','media/','app/static/'):
                 try:
-                    with urllib.request.urlopen(url, timeout=3) as response:
-                        if response.headers.get_content_type() != "text/html":
-                            raise RuntimeError("Unexpected runtime-file response.")
-                except urllib.error.HTTPError as exc:
-                    if exc.code != 404:
-                        raise
-
-        status = Path(f"/proc/{server.pid}/status").read_text(encoding="utf-8")
-        peak_rss = int(next(line.split()[1] for line in status.splitlines() if line.startswith("VmHWM:")))
-        print(json.dumps({
-            "platform": sys.platform,
-            "python": ".".join(map(str, sys.version_info[:3])),
-            "listen_ipv4": "0.0.0.0",
-            "assigned_port": PORT,
-            "health_http": 200,
-            "unknown_media_http": 404,
-            "live_websocket_session": "guarded",
-            "restricted_download_buttons": 0,
-            "guarded_routes": names,
-            "first_health_seconds": round(startup, 3),
-            "mean_guarded_apptest_rerun_ms": average,
-            "max_guarded_apptest_rerun_ms": longest,
-            "streamlit_server_peak_rss_mib": round(peak_rss / 1024, 1),
-        }, indent=2), flush=True)
+                    with urllib.request.urlopen(f'http://127.0.0.1:{PORT}/{prefix}{name}',timeout=3) as response:
+                        assert response.headers.get_content_type()=='text/html'
+                except urllib.error.HTTPError as error:assert error.code==404
+                probes+=1
+        status=Path(f'/proc/{server.pid}/status').read_text();peak=int(next(x.split()[1] for x in status.splitlines() if x.startswith('VmHWM:')))
+        result={'platform':sys.platform,'python':'.'.join(map(str,sys.version_info[:3])),'uid':os.getuid(),'assigned_port':PORT,'listen_ipv4':'0.0.0.0','health_http':200,'first_health_seconds':round(startup,3),'live_websocket':live,'routes':routes,'raw_csv_reads':0,'restricted_url_probes':probes,'peak_server_rss_mib':round(peak/1024,1),'frozen_public_hashes':FROZEN}
+        if args.output:args.output.write_text(json.dumps(result,indent=2)+'\n')
+        print(json.dumps(result,indent=2),flush=True)
     finally:
         server.terminate()
-        try:
-            server.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            server.kill()
-            server.wait(timeout=5)
+        try:server.wait(timeout=10)
+        except subprocess.TimeoutExpired:server.kill();server.wait(timeout=5)
 
-
-if __name__ == "__main__":
-    main()
+if __name__=='__main__':main()

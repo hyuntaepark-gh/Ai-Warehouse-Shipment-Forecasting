@@ -1,6 +1,4 @@
 """Public authored research reporting. Never imports analytical data loaders."""
-import hashlib
-import json
 from html import escape
 from pathlib import Path
 
@@ -12,64 +10,12 @@ TEAL, NAVY, MUTED = '#087f8c', '#182e4c', '#8498ae'
 
 
 def load_reporting():
-    manifest = json.loads((ASSETS / 'manifest.json').read_text(encoding='utf-8'))
-    payload = (ASSETS / 'capstone_summary.json').read_bytes()
-    if hashlib.sha256(payload).hexdigest() != manifest['assets'][0]['sha256']:
-        raise ValueError('Capstone reporting asset does not match its reviewed manifest.')
-    return json.loads(payload), manifest
+    from public_assets import load_public
+    return load_public("capstone_summary.json", ASSETS)
 
 
-CSS = '''<style>
-.cap-hero{background:#182e4c;color:#fff;border-radius:16px;padding:35px 38px;margin:0 0 16px;position:relative;overflow:hidden;border-top:5px solid #1da7a5;}
-.cap-hero:after{content:"";position:absolute;width:250px;height:250px;border:40px solid #ffffff06;border-radius:50%;right:-100px;top:-100px;pointer-events:none;}
-.cap-overline{font-size:11px;letter-spacing:.16em;font-weight:750;color:#88d9d4;margin-bottom:14px;}
-.cap-hero h1{color:white!important;font-size:38px!important;max-width:850px;margin:0 0 12px!important;line-height:1.15!important;}
-.cap-subtitle{font-size:18px;line-height:1.5;color:#dfebf6;max-width:800px;margin:0 0 17px;}
-.cap-hero p{font-size:14px;line-height:1.65;max-width:850px;color:#d6e0ec;}
-.cap-hero a{display:inline-block;background:#ffffff12;color:#fff!important;border:1px solid #ffffff42;padding:8px 14px;border-radius:6px;font-size:12px;text-decoration:none;margin-top:5px;}
-.cap-section{display:flex;align-items:baseline;gap:13px;margin:29px 0 11px;border-bottom:1px solid #dce4ed;padding-bottom:10px;}
-.cap-section>span{color:#087f8c;font:700 12px monospace;}.cap-section h2{font-size:23px!important;margin:0!important;padding:0!important;letter-spacing:-.03em;}
-.cap-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
-.cap-card{background:white;border:1px solid #dce5ee;border-radius:10px;padding:17px 19px;min-width:0;}
-.cap-card small{display:block;font-size:11px;color:#526278;}.cap-card b{display:block;color:#182e4c;font-size:28px;letter-spacing:-.035em;margin:5px 0;}.cap-card p{font-size:13px;line-height:1.6;color:#526278;margin:5px 0;}.cap-card h3{margin-bottom:8px!important;}
-.cap-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 6px;}.cap-kpis .cap-card{border-top:3px solid #087f8c;}.cap-kpis b{font-size:31px;}
-.cap-note{padding:12px 16px;border-left:3px solid #b08a48;background:#fff8ea;color:#68532c;font-size:13px;line-height:1.6;border-radius:3px;margin:10px 0;}
-.cap-workflow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;counter-reset:step;}.cap-step{background:#eaf2f5;border:1px solid #d3e4e9;border-radius:7px;padding:13px;font-size:12px;color:#183f51;line-height:1.5;}.cap-step:before{counter-increment:step;content:counter(step,decimal-leading-zero) " →";display:block;color:#087f8c;font:700 12px monospace;margin-bottom:6px;}
-.cap-questions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;}.cap-questions h3{font-size:14px!important;}.cap-questions .cap-card{padding:15px;}
-.cap-table{border-collapse:collapse;width:100%;font-size:13px;background:#fff;margin:10px 0;}.cap-table th{background:#edf3f8;text-align:left;color:#354a63;}.cap-table td,.cap-table th{padding:10px 13px;border-bottom:1px solid #e2e8f0;}.cap-table td:last-child,.cap-table th:last-child{text-align:right;font-variant-numeric:tabular-nums;}
-.cap-footer{font-size:12px;color:#526278;border-top:1px solid #dce4ed;padding-top:18px;margin-top:22px;}
-@media(max-width:1000px){.cap-questions{grid-template-columns:repeat(3,minmax(0,1fr));}.cap-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}.cap-workflow{grid-template-columns:repeat(3,minmax(0,1fr));}}
-@media(max-width:600px){.cap-hero{padding:25px 20px;}.cap-hero h1{font-size:29px!important;}.cap-subtitle{font-size:16px;}.cap-grid,.cap-questions{grid-template-columns:1fr;}.cap-workflow{grid-template-columns:repeat(2,minmax(0,1fr));}.cap-kpis{gap:8px;}.cap-card{padding:13px;}.cap-kpis b{font-size:27px;}.cap-section h2{font-size:21px!important;}.cap-table td,.cap-table th{padding:9px 8px;font-size:12px;}}
+from research_ui import CSS, figure
 
-.cap-method-label{font:700 11px monospace;letter-spacing:.09em;color:#087f8c;margin:22px 0 10px;}
-.cap-profile{background:#fff;border:1px solid #dce5ee;border-radius:10px;padding:20px;margin-top:16px;}
-.cap-profile h3{font-size:18px!important;margin:0 0 6px!important;}.cap-profile p{font-size:13px;color:#526278;line-height:1.65;}
-.cap-fields{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;}.cap-fields code{background:#edf3f8;color:#354a63;font-size:11px;padding:5px 9px;border-radius:4px;}
-.cap-population{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px;}.cap-population article{border-top:3px solid #087f8c;}.cap-population b{font-size:25px;}.cap-population h4{font-size:13px;margin:0;color:#182e4c;}.cap-population p{font-size:12px;}
-.cap-prep-wrap{overflow-x:auto;}.cap-prep-table{border-collapse:collapse;width:100%;font-size:12px;line-height:1.6;background:white;}.cap-prep-table caption{text-align:left;font-weight:600;color:#182e4c;padding:0 0 10px;}.cap-prep-table th{text-align:left;background:#edf3f8;color:#354a63;}.cap-prep-table td,.cap-prep-table th{padding:11px;border-bottom:1px solid #dce5ee;vertical-align:top;}.cap-prep-table td:first-child{font-weight:650;color:#182e4c;width:19%;}.cap-prep-table td:nth-child(2){width:29%;font-variant-numeric:tabular-nums;}.cap-prep-table small{display:block;color:#526278;font-size:11px;}
-.cap-workflow-v2{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:0!important;margin:0!important;list-style:none;}.cap-workflow-v2 li{border:1px solid #d3e4e9;background:#eaf2f5;border-radius:8px;padding:14px;min-width:0;}.cap-stage-no{display:block;font:700 12px monospace;color:#087f8c;margin-bottom:10px;}.cap-workflow-v2 strong{display:block;font-size:13px;line-height:1.45;color:#182e4c;}.cap-workflow-v2 p{font-size:12px;line-height:1.6;color:#526278;margin:7px 0 0;}
-.cap-features{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;}.cap-features .cap-card{padding:13px;}.cap-features h3{font-size:13px!important;}.cap-features p{font-size:12px;}
-.cap-protocols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}.cap-protocols .cap-card{border-left:3px solid #087f8c;}.cap-protocols small{color:#087f8c;font-weight:650;margin:5px 0;}.cap-protocols h3{font-size:15px!important;}
-.cap-dataset-roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}.cap-dataset-roles h3{font-size:15px!important;}.cap-dataset-roles small{font:650 10px monospace;color:#087f8c;letter-spacing:.03em;}
-@media(max-width:1000px){.cap-workflow-v2,.cap-features{grid-template-columns:repeat(2,minmax(0,1fr));}.cap-protocols{grid-template-columns:repeat(2,minmax(0,1fr));}}
-@media(max-width:600px){.cap-population,.cap-protocols,.cap-dataset-roles,.cap-features{grid-template-columns:1fr;}.cap-workflow-v2{display:block;border-left:2px solid #b3d8db;padding-left:14px!important;margin-left:13px!important;}.cap-workflow-v2 li{position:relative;margin:0 0 10px;}.cap-stage-no{display:inline-block;background:#087f8c;color:white;border-radius:20px;padding:3px 7px;margin-bottom:7px;}.cap-prep-table td,.cap-prep-table th{padding:8px 6px;overflow-wrap:anywhere;}.cap-profile{padding:16px;}}
-
-@media(max-width:600px){
-.cap-prep-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
-.cap-prep-table,.cap-prep-table tbody,.cap-prep-table tr,.cap-prep-table th,.cap-prep-table td{display:block;width:100%!important;box-sizing:border-box;}
-.cap-prep-table tr{border:1px solid #dce5ee;border-radius:6px;margin-bottom:10px;overflow:hidden;}
-.cap-prep-table th,.cap-prep-table td{padding:10px 12px;overflow-wrap:normal;}
-.cap-prep-table td:last-child{border-bottom:0;}
-.cap-prep-table td[data-label]:before{content:attr(data-label);display:block;font-weight:650;color:#182e4c;font-size:11px;margin-bottom:4px;}
-}
-
-.cap-advanced-intro{font-size:14px;color:#526278;line-height:1.7;max-width:920px;}
-.cap-exhibit-tag{color:#087f8c;font:700 11px monospace;letter-spacing:.07em;margin-bottom:8px;}
-.cap-advanced-table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;}.cap-advanced-table th,.cap-advanced-table td{padding:9px 8px;border-bottom:1px solid #dce5ee;text-align:right;}.cap-advanced-table th:first-child,.cap-advanced-table td:first-child{text-align:left;}.cap-advanced-table thead{background:#edf3f8;color:#354a63;}
-.cap-evidence-scroll{overflow-x:auto;}.cap-alert-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0;}.cap-alert-kpis .cap-card{padding:12px;}.cap-alert-kpis b{font-size:23px;}.cap-alert-kpis small{font-size:10px;}
-.cap-horizons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}.cap-horizon{border:1px solid #dce5ee;border-top:3px solid #087f8c;border-radius:8px;padding:17px;background:#fff;min-width:0;}.cap-horizon h3{font-size:15px!important;}.cap-horizon p{font-size:12px;line-height:1.65;color:#526278;}.cap-information{display:flex;flex-direction:column;gap:5px;margin:12px 0;}.cap-information span{padding:8px 10px;background:#edf3f8;border-radius:4px;color:#354a63;font-size:12px;}.cap-information em{text-align:center;color:#087f8c;font-style:normal;}
-@media(max-width:600px){.cap-horizons{grid-template-columns:1fr;}.cap-alert-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}.cap-advanced-table th,.cap-advanced-table td{padding:8px 5px;font-size:11px;}}
-</style>'''
 
 
 def html(text):
@@ -205,8 +151,8 @@ def advanced_figures(a, selected=None, include_naive=True):
         customdata=ci['warehouse_observations']+[ci['observations']],
         marker=dict(size=[11,11,11,11,14],color=[TEAL]*4+[NAVY],symbol=['circle']*4+['diamond']),
         hovertemplate='%{y}<br>Coverage: %{x:.2f}%<br>%{customdata} warehouse-weeks<extra></extra>'))
-    coverage.add_vline(x=ci['target'],line_dash='dash',line_color='#b1773c',line_width=1,
-                      annotation_text='90% target',annotation_position='top left')
+    coverage.add_vline(x=ci['target'],line_dash='dash',line_color='#b1773c',line_width=1)
+    coverage.add_annotation(x=ci['target'],xref='x',y=1.08,yref='paper',text=f"{ci['target']:g}% target",showarrow=False,yanchor='bottom')
     coverage.update_layout(xaxis=dict(title='Observed coverage (%)',range=[0,118],tickvals=[0,25,50,75,100]),
                            yaxis=dict(autorange='reversed'),showlegend=False)
     outcomes=alert_outcomes(alerts)
@@ -238,7 +184,7 @@ def render_advanced_findings(d, manifest):
     if not {'warehouse','ablation','interval','alerts','horizons'}.issubset(approved):
         st.warning('An advanced reporting exhibit has no recorded summary publication clearance.')
         return
-    section(7,'Advanced research findings')
+    section(7,'Warehouse, uncertainty and alert findings')
     html('<p class="cap-advanced-intro">Four research exhibits explain where model rankings change, which historical features matter, and why a useful forecast needs both uncertainty and selective alerts. Each exhibit retains its original evaluation population.</p>')
     first=st.columns(2)
     with first[0],st.container(border=True):
@@ -246,15 +192,15 @@ def render_advanced_findings(d, manifest):
         st.subheader('A network score can hide local misses')
         w=a['warehouse'];st.caption(w['scope'])
         selected=st.multiselect('Warehouses',w['warehouses'],default=w['warehouses'],key='cap_advanced_warehouses')
-        naive=st.checkbox('Include verified naive benchmark',value=True,key='cap_advanced_naive')
+        naive=st.checkbox('Show naive benchmark in chart',value=True,key='cap_advanced_naive')
         if selected:
             st.plotly_chart(advanced_figures(a,selected,naive)['warehouse'],width='stretch',key='cap_advanced_warehouse',config={'displayModeBar':False,'responsive':True})
         else: st.caption('Select a warehouse to view its model comparison.')
-        st.write('Random Forest has lower WAPE than XGBoost at A and J; XGBoost has lower WAPE at C and S. At A, XGBoost also trails the naive benchmark. Model choice varies by warehouse.')
+        st.write('Across the full reported comparison, Random Forest has lower WAPE than XGBoost at A and J; XGBoost has lower WAPE at C and S. At A, XGBoost also trails the naive benchmark. Model choice varies by warehouse.')
         with st.expander('Warehouse results and aggregation caveat'):
-            advanced_table(['Warehouse','Weeks','Naive','RF','XGBoost'],[(x,str(n),*[f'{w[k][i]:.2f}%' for k in ('Naive','Random Forest','XGBoost')]) for i,(x,n) in enumerate(zip(w['warehouses'],w['observations']))])
+            advanced_table(['Warehouse','Weeks','Naive','RF','XGBoost'],[(x,str(n),*[f'{w[k][i]:.2f}%' for k in ('Naive','Random Forest','XGBoost')]) for i,(x,n) in enumerate(zip(w['warehouses'],w['observations'])) if x in selected])
             st.write('Each row is warehouse-specific WAPE. The headline 12.48% score sums XGBoost warehouse forecasts before scoring total demand on 51 matched weeks. Errors can offset after aggregation. It is neither the mean of these percentages nor the same 207-observation cohort.')
-        st.caption('Source: '+w['reference'])
+        st.caption('The chart and local evidence rows follow the warehouse selection; full-study interpretation and network references retain their original cohorts. Source: '+w['reference'])
     with first[1],st.container(border=True):
         html('<div class="cap-exhibit-tag">02 / FEATURE REMOVAL</div>')
         st.subheader('Annual demand history matters')
@@ -305,24 +251,9 @@ def render_advanced_findings(d, manifest):
             st.write(item['title']+': '+item['availability']+' '+item['restriction'])
 
 
-def render_capstone_summary():
+def render_complete_research_record():
     from navigation import navigate, WAREHOUSE_DESTINATIONS, RESEARCH_DESTINATIONS
     d, manifest = load_reporting()
-    html(CSS)
-    html('''<div class="cap-hero"><div class="cap-overline">WAREHOUSE IQ / RUTGERS MITA CAPSTONE / FINAL SUMMARY</div>
-<h1>AI Warehouse Shipment Forecasting</h1>
-<div class="cap-subtitle">A Machine Learning Approach to Multi-Level Demand Forecasting and Supply Chain Planning</div>
-<p>A retrospective study of statistical and machine learning forecasts across total demand, warehouses, and product categories. The research asks where forecast accuracy, explanations, and uncertainty can support supply chain decisions.</p>
-<p><strong>Research objective:</strong> compare forecasting methods under matched chronological tests, assess reliability and external replication, and interpret the implications for operational planning.</p>
-<a href="https://github.com/hyuntaepark-gh/Ai-Warehouse-Shipment-Forecasting" target="_blank" rel="noopener noreferrer">View project on GitHub ↗</a></div>''')
-    html('<div class="cap-note"><strong>What is being forecast?</strong> The primary dataset records product order demand, used as a proxy for shipments. It does not verify physical shipment volume. All results below are retrospective.</div>')
-
-    html('<nav class="portfolio-links" aria-label="On this page">'
-         '<a href="#cap-headline-results---separate-evaluation-protocols">Headline results</a>'
-         '<a href="#cap-from-historical-records-to-planning-evidence">Methodology</a>'
-         '<a href="#cap-verified-results--with-the-task-attached">Model comparisons</a>'
-         '<a href="#cap-research-limitations">Limitations</a></nav>')
-
     section(1,'Research questions')
     questions=[('Forecast performance','How do statistical and machine learning methods compare across forecast horizons and aggregation levels?'),
                ('Explainability','Which historical demand and seasonal features contribute to predictions?'),
@@ -384,7 +315,7 @@ def render_capstone_summary():
         margin=dict(l=20,r=20,t=30,b=35),font=dict(color=NAVY),
         yaxis=dict(title='Category-level WAPE (%)',range=[0,30],gridcolor='#e5ebf2'),
         xaxis=dict(title='Evaluation year',type='category'),legend=dict(orientation='h',y=1.14))
-    st.plotly_chart(fig,width='stretch',key='cap_chart_category',config={'displayModeBar':False,'responsive':True})
+    st.plotly_chart(figure(fig),width='stretch',key='cap_chart_category',config={'displayModeBar':False,'responsive':True})
     table(['Evaluation','Seasonal Naive WAPE','XGBoost WAPE'],
           [(year,f'{sn:.2f}%',f'{x:.2f}%') for year,sn,x in zip(c['years'],c['Seasonal Naive'],c['XGBoost'])]+
           [('Mean of annual WAPE',f"{c['mean']['Seasonal Naive']:.2f}%",f"{c['mean']['XGBoost']:.2f}%")])
@@ -416,7 +347,7 @@ def render_capstone_summary():
     section(10,'Explore the research')
     st.write('Continue into the existing analytical pages. Detailed study outputs retain their existing access and publication controls.')
     with st.container(key='wiq_explore'):
-        for title,items in [('Original Warehouse Operations',WAREHOUSE_DESTINATIONS[1:]),('Final Research · separate M5 / Favorita extension',RESEARCH_DESTINATIONS)]:
+        for title,items in [('Original Warehouse Operations',WAREHOUSE_DESTINATIONS[1:]),('Advanced Research · separate M5 / Favorita extension',RESEARCH_DESTINATIONS)]:
             st.subheader(title)
             cols=st.columns(3)
             for i,item in enumerate(items):
@@ -431,4 +362,36 @@ def render_capstone_summary():
         st.write(manifest['source_availability'])
         st.caption('The original report and presentation are cited throughout. Approved public download destinations have not been registered; private documents are not linked here.')
         st.markdown('[Historical Product Demand — Felix Zhao](https://www.kaggle.com/datasets/felixzhao/productdemandforecasting) · [M5 Forecasting – Accuracy](https://www.kaggle.com/competitions/m5-forecasting-accuracy) · [Favorita Store Sales](https://www.kaggle.com/competitions/store-sales-time-series-forecasting)')
-    html('<div class="cap-footer">Warehouse IQ · Rutgers MITA Capstone · Authored research summary<br>Original Capstone study; the later horizon-aware retail extension is available through Final Research.</div>')
+    html('<div class="cap-footer">Warehouse IQ · Rutgers MITA Capstone · Authored research summary<br>Original Capstone study; the later horizon-aware retail extension is available through Advanced Research.</div>')
+
+
+def render_capstone_summary():
+    from research_ui import header,metrics,finding,boundary,plot
+    from navigation import SLUGS
+    d,manifest=load_reporting()
+    header("Capstone Overview","Supply Chain Forecasting & Decision Intelligence · historical product order demand, 2012–2016.")
+    view=st.session_state.get("cap_depth","Executive view")
+    if view=="Complete research record":
+        st.selectbox("Research depth",("Executive view","Complete research record"),key="cap_depth")
+        boundary();render_complete_research_record();return
+    facts=d['dataset']
+    metrics([('Source records',f"{facts['original_records']:,}",'Historical Product Demand'),('Products',f"{facts['products']:,}",'Source product identifiers'),('Warehouses',str(facts['warehouses']),'A · C · J · S'),('Categories',str(facts['categories']),'Original study groups')])
+    e=next(x for x in d['experiments'] if x['id']=='rolling')
+    best=e['wape'][e['models'].index('XGBoost')];baseline=e['wape'][e['models'].index('Naive')]
+    finding(f"Rolling XGBoost WAPE is {best:.2f}% versus {baseline:.2f}% for naive: {baseline-best:.2f} percentage points less error on the same 51 network weeks. This is retrospective evidence, not measured operational savings.")
+    st.subheader('Matched rolling one-week comparison')
+    st.caption(e['scope']+' · lower WAPE is better')
+    plot(comparison_figure(e),'overview_primary',320)
+    boundary()
+    st.markdown('**Reliability:** empirical intervals covered 90.82% of 207 warehouse-weeks against a 90% target. Warehouse A and C fell below target. **Alert trade-off:** recall was 100%, precision 11.88%; 178 false alerts limit automatic escalation.')
+    st.markdown('**Planning implication:** match the forecast to its horizon and inspect local errors. Aggregate accuracy can conceal warehouse-level misses; verified shipments, capacity, staffing and cost savings were not observed.')
+    from research_ui import evidence
+    evidence([{'Model':m,'WAPE (%)':v} for m,v in zip(e['models'],e['wape'])],e['reference'],'Rolling comparison · exact values and source')
+    st.subheader('Explore the evidence')
+    links=[('Demand Trends','Historical Demand'),('Warehouse Explorer','Warehouse Analytics'),('Model Performance','Model Comparison'),('Demand Outlook','Future Forecasting'),('Forecast Reliability','Model Validation'),('Planning Insights','Operational Insights'),('Data Foundation','Data Foundation'),('Advanced Research','Research Overview')]
+    html('<nav class="rq-links" aria-label="Research pages">'+''.join('<a href="?page='+SLUGS[route]+'" target="_self">'+label+'</a>' for label,route in links)+'</nav>')
+    st.selectbox('Research depth',('Executive view','Complete research record'),key='cap_depth')
+    with st.expander('Study design, provenance and limitations'):
+        st.write('Primary source: Historical Product Demand, Felix Zhao / Kaggle. Core modeling rows: 1,036,643 in complete years 2012–2016. Signed quantities and repeated order lines were retained. M5 and Favorita are separate retail populations.')
+        st.write('Rolling, fixed-origin annual, recursive, category and external-retail experiments have different information sets and cohorts. Select Complete research record above for every original result panel, methodological detail and source reference. No private dated demand, forecast or SHAP arrays are published.')
+        st.caption(manifest['source_availability'])

@@ -26,81 +26,114 @@ def redacted_findings(content):
             for label, pattern in patterns.items() for match in re.finditer(pattern, content)]
 
 RUNTIME_FILES = frozenset({
-    "reporting_intro.py",
-    "docs/evidence_scope_pins.json",
-    "bi_components.py",
-    "chart_access.py",
-    "comparison_data.py",
-    "dashboard_sources.json",
-    "data_foundation.py",
-    "data_loading.py",
-    "deployment/analytics_access.py",
-    "deployment/analytics_routes.py",
-    "display_formatting.py",
-    "docs/analytical_runtime_pins.json",
-    "executive_overview.py",
-    "forecast_horizons.py",
-    "forecast_horizons_data.py",
-    "foundation_data.py",
-    "future_data.py",
-    "future_forecasting.py",
-    "historical.py",
-    "historical_data.py",
-    "model_comparison.py",
-    "model_strategies.py",
-    "model_strategies_data.py",
-    "model_validation.py",
-    "numerical_stability.py",
-    "numerical_stability_data.py",
-    "operational_charts.py",
-    "operational_data.py",
-    "operational_insights.py",
-    "overview.py",
-    "overview_data.py",
-    "overview_design.py",
-    "presentation_data.py",
-    "research_overview.py",
-    "research_overview_data.py",
-    "research_validation.py",
-    "research_validation_data.py",
-    "source_catalog.py",
-    "ui_controls.py",
-    "validation_data.py",
-    "warehouse.py",
-    "warehouse_data.py",
-    ".streamlit/config.toml",
-    "app.py",
-    "cfs_area_coverage.py",
-    "deployment/cfs_area_gate.py",
-    "deployment/page_publication.py",
-    "deployment/render_payload.py",
-    "deployment/validate_public_data_package.py",
-    "design_system.py",
-    "docs/cfs_area_coverage_package.json",
-    "navigation.py",
-    "product_layout.py",
-    "release_policy.py",
-    "render.yaml",
-    "requirements.txt",
-    "run_dashboard.py",
+    '.streamlit/config.toml',
+    'app.py',
+    'capstone_summary.py',
+    'final_research_reporting.py',
+    'navigation.py',
+    'public_assets.py',
+    'public_reporting/capstone_summary.json',
+    'public_reporting/final_research_methods.json',
+    'public_reporting/manifest.json',
+    'public_reporting/warehouse_operations.json',
+    'requirements.txt',
+    'research_ui.py',
+    'run_dashboard.py',
+    'warehouse_reporting.py',
 })
-SOURCE_FILES = RUNTIME_FILES | {
-    "deployment/prepare_analytical_overlay.py",
-    "tests/test_analytical_access.py",
-    "deployment/Dockerfile",
-    "deployment/prepare_linux_context.py",
-    "docs/NAVIGATION_QA.md",
-    "docs/NAVIGATION_REDESIGN.md",
-    "README_FIRST.md",
-    "deployment/linux_smoke.py",
-    "display_formatting.py",
-    "docs/CFS_AREA_COVERAGE_RELEASE.md",
-    "docs/DESIGN_SYSTEM.md",
-    "docs/NAVIGATION.md",
-    "docs/PROJECT_BUILD_HISTORY.md",
-    "ui_controls.py",
-    ".gitattributes", ".gitignore", "deployment/linux-constraints.txt",
-                                "README.md", "tests/test_release_candidate.py", "verify_public_stage.py"}
+SOURCE_FILES = frozenset({
+    '.gitattributes',
+    '.gitignore',
+    '.streamlit/config.toml',
+    'README.md',
+    'README_FIRST.md',
+    'app.py',
+    'bi_components.py',
+    'capstone_summary.py',
+    'cfs_area_coverage.py',
+    'chart_access.py',
+    'comparison_data.py',
+    'dashboard_sources.json',
+    'data_foundation.py',
+    'data_loading.py',
+    'deployment/Dockerfile',
+    'deployment/analytics_access.py',
+    'deployment/analytics_routes.py',
+    'deployment/cfs_area_gate.py',
+    'deployment/linux-constraints.txt',
+    'deployment/linux_smoke.py',
+    'deployment/page_publication.py',
+    'deployment/prepare_analytical_overlay.py',
+    'deployment/prepare_linux_context.py',
+    'deployment/render_payload.py',
+    'deployment/validate_public_data_package.py',
+    'design_system.py',
+    'display_formatting.py',
+    'docs/CFS_AREA_COVERAGE_RELEASE.md',
+    'docs/DESIGN_SYSTEM.md',
+    'docs/NAVIGATION.md',
+    'docs/NAVIGATION_QA.md',
+    'docs/NAVIGATION_REDESIGN.md',
+    'docs/PROJECT_BUILD_HISTORY.md',
+    'docs/RESEARCH_PLATFORM.md',
+    'docs/images/research-overview.jpg',
+    'docs/analytical_runtime_pins.json',
+    'docs/cfs_area_coverage_package.json',
+    'docs/evidence_scope_pins.json',
+    'executive_overview.py',
+    'final_research_reporting.py',
+    'forecast_horizons.py',
+    'forecast_horizons_data.py',
+    'foundation_data.py',
+    'future_data.py',
+    'future_forecasting.py',
+    'historical.py',
+    'historical_data.py',
+    'model_comparison.py',
+    'model_strategies.py',
+    'model_strategies_data.py',
+    'model_validation.py',
+    'navigation.py',
+    'numerical_stability.py',
+    'numerical_stability_data.py',
+    'operational_charts.py',
+    'operational_data.py',
+    'operational_insights.py',
+    'overview.py',
+    'overview_data.py',
+    'overview_design.py',
+    'presentation_data.py',
+    'product_layout.py',
+    'public_assets.py',
+    'public_reporting/capstone_summary.json',
+    'public_reporting/final_research_methods.json',
+    'public_reporting/manifest.json',
+    'public_reporting/warehouse_operations.json',
+    'release_policy.py',
+    'render.yaml',
+    'reporting_intro.py',
+    'reports/production_release_report.md',
+    'reports/research_dashboard_refinement_report.md',
+    'requirements.txt',
+    'research_overview.py',
+    'research_overview_data.py',
+    'research_ui.py',
+    'research_validation.py',
+    'research_validation_data.py',
+    'run_dashboard.py',
+    'source_catalog.py',
+    'tests/fixtures/research_chart_baseline.json',
+    'tests/test_analytical_access.py',
+    'tests/test_release_candidate.py',
+    'tests/test_research_refinement.py',
+    'ui_controls.py',
+    'validation_data.py',
+    'verify_public_stage.py',
+    'warehouse.py',
+    'warehouse_data.py',
+    'warehouse_reporting.py',
+})
+GENERATED = frozenset({".venv","__pycache__",".pytest_cache",".render-preview"})
 
 
 def verify_source(root=ROOT):
@@ -114,12 +147,19 @@ def verify_source(root=ROOT):
             name = path.relative_to(root).as_posix()
             if name == ".git":
                 continue
-            if path.is_symlink() or path.is_junction():
+            if path.is_symlink() or getattr(path,"is_junction",lambda:False)():
                 raise ValueError(f"Linked source entry: {name}")
+            if path.is_dir() and path.name in GENERATED:
+                continue
             if name in directories and path.is_dir():
                 visit(path)
             elif name in SOURCE_FILES and path.is_file():
-                errors = redacted_findings(path.read_text(encoding="utf-8"))
+                if name == 'docs/images/research-overview.jpg':
+                    raw=path.read_bytes()
+                    if not raw.startswith(b'\xff\xd8') or len(raw)>2000000:raise ValueError('Invalid reviewed screenshot')
+                    errors=[]
+                else:
+                    errors = redacted_findings(path.read_text(encoding="utf-8"))
                 if errors:
                     raise ValueError(f"Release scan flagged {name}: {errors}")
                 present.add(name)
@@ -134,16 +174,22 @@ def verify_source(root=ROOT):
 
 def stage_files(root=ROOT):
     verify_source(root)
+    from public_assets import NAMES,load_public
+    for name in NAMES:load_public(name,root / "public_reporting")
     return [root / name for name in sorted(RUNTIME_FILES)]
 
 
 def prepare_stage(destination, root=ROOT):
+    root=Path(root).resolve();destination=Path(destination).absolute()
+    if destination==root or destination in root.parents or destination.resolve()!=destination:raise ValueError("Stage must be a new ordinary directory")
     sources = stage_files(root)
     destination.mkdir(parents=True, exist_ok=False)
     for source in sources:
         target = destination / source.relative_to(root)
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, target)
+        data=source.read_bytes()
+        if source.suffix in {".py",".txt",".toml"}:data=data.replace(b"\r\n",b"\n")
+        target.write_bytes(data)
     return len(sources)
 
 
