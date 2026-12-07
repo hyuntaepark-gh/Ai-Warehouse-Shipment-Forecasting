@@ -1,7 +1,5 @@
 """Read the pinned aggregate exports for the final retail research overview."""
 
-from deployment.analytics_access import data_path
-
 from dataclasses import dataclass
 import hashlib
 from io import BytesIO
@@ -42,7 +40,7 @@ def _parse_csv(data):
 
 
 def _read_export(directory, pin):
-    path = source_path(data_path("final_research_exports", directory), pin["path"])
+    path = source_path(directory, pin["path"])
     return read_pinned_csv(path.read_bytes(), pin)
 
 
@@ -63,7 +61,7 @@ def _is_score(series):
 
 def read_pinned_research_exports(names, directory=EXPORT_DIRECTORY):
     """Read only the requested artifacts, in the registry's original schema."""
-    registry = json.loads(data_path("research_overview_sources.json", SOURCE_REGISTRY).read_text(encoding="utf-8"))["artifacts"]
+    registry = json.loads(SOURCE_REGISTRY.read_text(encoding="utf-8"))["artifacts"]
     return {name: _read_export(directory, registry[name]) for name in names}
 
 

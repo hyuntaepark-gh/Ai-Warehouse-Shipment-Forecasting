@@ -21,11 +21,10 @@ CONTRACTS = {
 }
 
 
-def load_overview(directory, *, fields=tuple(CONTRACTS)):
+def load_overview(directory):
     tables = load_manifest().get("tables", {})
     result = {}
-    for name in fields:
-        columns = CONTRACTS[name]
+    for name, columns in CONTRACTS.items():
         if name not in tables:
             raise DataIssue(f"Missing table binding: {name}")
         frame = read_csv(directory, tables[name])
@@ -60,8 +59,6 @@ def load_overview(directory, *, fields=tuple(CONTRACTS)):
                                           2016: "2016 final holdout (reference)"})
     if not weekly.Evaluation.eq(expected_evaluation).all():
         raise DataIssue("Unexpected retrospective/holdout evaluation labels.")
-    if "pooled" not in result:
-        return result
     if not result["pooled"].Validation_Years.eq("2014-2015").all():
         raise DataIssue("Pooled table contains a different evaluation period.")
     if not result["pooled"].Weeks.eq(104).all():

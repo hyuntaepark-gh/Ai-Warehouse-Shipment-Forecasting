@@ -1,5 +1,4 @@
 """Read only lightweight verified summaries; no dependency on private raw files."""
-
 from pathlib import Path
 import hashlib
 import json
@@ -7,7 +6,7 @@ import pandas as pd
 import streamlit as st
 
 SUMMARY_DIR=Path(__file__).resolve().parent/'foundation_summaries'
-CLARIFICATION='The audit found only sparse January 2017 records. These sparse records do not supply complete warehouse-week outcomes for the archived 12-week forecasts; projected-period accuracy remains unevaluated.'
+CLARIFICATION='Raw source audit found 53 records on six dates in January 2017 across three warehouses. These sparse records do not supply complete warehouse-week outcomes for the archived 12-week forecasts; projected-period accuracy remains unevaluated.'
 
 
 def clarify_2017(text):

@@ -1,6 +1,4 @@
 """Warehouse Analytics: actual-demand characteristics, scoped scores and deep dive."""
-
-from deployment.analytics_access import table_view
 from ui_controls import choice
 from product_layout import boundary, insights, mini_cards, panel, scope
 import calendar
@@ -96,7 +94,7 @@ def render_warehouse():
                 st.caption("Mean weekly demand by recorded month. January is partial. Patterns describe this sample.")
         with data_section("Demand statistics & selected-sample shares", 'Full Data Tables'):
             stats_columns = ["Warehouse", "Observed_Sum", "Mean_Weekly_Demand", "Weekly_Std_Dev", "CV", "Observed_Weeks", "Selected_Demand_Share_Pct"]
-            table_view(readable_table(stats[stats_columns]), width="stretch", hide_index=True,
+            st.dataframe(readable_table(stats[stats_columns]), width="stretch", hide_index=True,
                          column_config={"Observed_Sum": st.column_config.NumberColumn("Observed demand"),
                                         "Mean_Weekly_Demand": st.column_config.NumberColumn("Weekly mean"),
                                         "Weekly_Std_Dev": st.column_config.NumberColumn("Weekly std. dev."),
@@ -124,7 +122,7 @@ def render_warehouse():
             figure.update_traces(hovertemplate="%{x}<br>%{y:,.4f}<br>%{customdata[0]} test weeks<br>%{customdata[1]}<extra>%{fullData.name}</extra>")
             comparison_chart(figure, "warehouse_performance", height=400)
             st.markdown("#### Lowest exported error in each warehouse cohort")
-            table_view(readable_table(winners[["Warehouse", "Model", metric, "Test_Weeks", "Evaluation_Period", "Horizon"]]),
+            st.dataframe(readable_table(winners[["Warehouse", "Model", metric, "Test_Weeks", "Evaluation_Period", "Horizon"]]),
                          width="stretch", hide_index=True)
             st.caption("Best is defined by the selected metric among Naive, Random Forest and XGBoost for that warehouse only. Ties are retained. This descriptive result does not establish statistical superiority or deployment readiness.")
             for warehouse in selected:
@@ -134,7 +132,7 @@ def render_warehouse():
                 st.write(f"**{warehouse}**: {', '.join(winning.Model)} has the lowest exported {metric} (**{formatted}**) within its rolling sample.")
             columns = ["Warehouse", "Rank_Within_Warehouse", "Model", "Model_Type"] + METRICS + ["Test_Weeks", "Evaluation_Period", "Horizon", "Methodology", "Source"]
             with data_section("All rolling model scores & evaluation metadata", 'Methodology'):
-                table_view(readable_table(ranked[columns]), width="stretch", hide_index=True)
+                st.dataframe(readable_table(ranked[columns]), width="stretch", hide_index=True)
             source_detail("Source: " + SCORE_SOURCE + " · all metric values are exported scores, not recalculated from the shorter demand sample.")
             data_download(ranked, "warehouse_rolling_performance")
         except (DataIssue, OSError, ValueError, KeyError) as exc:
@@ -155,7 +153,7 @@ def render_warehouse():
             performance = warehouse_rankings(directory, [warehouse], metric)
             st.markdown("#### Warehouse-specific rolling scores")
             st.caption(f"Ranking metric: {metric} (selected on Forecast performance). These scores use the rolling evaluation period below, not necessarily the 51-week observed-demand sample above.")
-            table_view(readable_table(performance[["Model", "Rank_Within_Warehouse"] + METRICS + ["Test_Weeks", "Evaluation_Period"]]), width="stretch", hide_index=True)
+            st.dataframe(readable_table(performance[["Model", "Rank_Within_Warehouse"] + METRICS + ["Test_Weeks", "Evaluation_Period"]]), width="stretch", hide_index=True)
             source_detail("Source: " + SCORE_SOURCE)
             data_download(performance, "warehouse_deep_dive_scores")
         except (DataIssue, OSError, ValueError, KeyError) as exc:
@@ -179,7 +177,7 @@ def render_warehouse():
             ("Explore next", "Profile → forecast → detail", "Compare variation, then inspect each warehouse within its own evaluation cohort."),
         ])
     with data_section("Coverage, sources & interpretation limits", 'Data Sources'):
-        table_view(stats[["Warehouse", "Observed_Weeks", "First_Observation", "Last_Observation", "Gaps_Over_7_Days"]], hide_index=True, width="stretch")
+        st.dataframe(stats[["Warehouse", "Observed_Weeks", "First_Observation", "Last_Observation", "Gaps_Over_7_Days"]], hide_index=True, width="stretch")
         st.markdown(f"""- **Actual-demand source:** `{ACTUAL_SOURCE}` — only `Demand` is used for demand KPIs and patterns; model predictions are not counted as actuals.
 - **Rolling-score source:** `{SCORE_SOURCE}` — Naive, Random Forest and XGBoost; rank separately within each warehouse and metric.
 - **Aligned prediction diagnostic:** `{ACTUAL_SOURCE}` — `Original_Nonnegative` and `Reconciled_Forecast` against `Demand` on the same timestamps.

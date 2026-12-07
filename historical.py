@@ -1,6 +1,4 @@
 """Historical Demand Analysis page; all charts represent exported actual observations."""
-
-from deployment.analytics_access import table_view
 from ui_controls import choice
 from product_layout import boundary, mini_cards, panel, scope as evidence_scope
 import calendar
@@ -8,8 +6,6 @@ import calendar
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
-
-from deployment.analytics_access import selected as approved_selection
 from chart_access import chart_header, chart_options, chart_view, data_section, filters, download_frame, source_detail
 
 from data_loading import DataIssue, source_directory
@@ -24,7 +20,7 @@ PALETTE = MODEL_PALETTE[:4]
 
 def render_historical():
     with st.container(horizontal=True, gap="xsmall", vertical_alignment="bottom"):
-        scope = approved_selection("history") or choice("Historical data scope", list(SOURCES), horizontal=True, key="history_scope", persist_state="session", width=190)
+        scope = choice("Historical data scope", list(SOURCES), horizontal=True, key="history_scope", persist_state="session", width=190)
         options = filters('Refine view', 'historical_history_filters')
     try:
         history = load_history(source_directory(), scope)
@@ -112,7 +108,7 @@ def render_historical():
         chart(figure, "history_variability")
         st.caption("Each point is an observed weekly actual; boxes describe its distribution. Spikes show variation in recorded demand, not forecast errors. Different warehouses have different scales.")
         with data_section("Explore variability statistics by series and year", 'Full Data Tables'):
-            table_view(readable_table(summary), width="stretch", hide_index=True)
+            st.dataframe(readable_table(summary), width="stretch", hide_index=True)
         st.caption("Weekly standard deviation uses the sample formula (n−1). CV = standard deviation / mean weekly demand; it is undefined for a nonpositive mean or fewer than two observations. CV is descriptive variability, not a forecast performance metric.")
         if summary.CV.notna().any():
             most_variable = summary.loc[summary.CV.idxmax()]
@@ -124,7 +120,7 @@ def render_historical():
         source_detail(f"Source: {SOURCES[scope]} · uses {'Actual' if scope == 'Aggregate demand' else 'Demand'} only.")
         if scope == "Aggregate demand":
             st.info("Actual demand is available for 2014–2016. Each weekly actual is counted once despite appearing in multiple model rows. 2014–2015 were retrospective evaluation years; 2016 was the holdout reference. This page describes observed demand, not forecast accuracy.")
-        table_view(coverage(selected), width="stretch", hide_index=True)
+        st.dataframe(coverage(selected), width="stretch", hide_index=True)
         st.caption("Gap counts cover only intervals between the first and last exported timestamps. They cannot establish completeness outside that span.")
         st.markdown("""- Aggregate actuals: `timesfm_historical_weekly_predictions.csv`, `Actual` column; model predictions are excluded.
 - Warehouse actuals: `hierarchical_warehouse_forecasts.csv`, `Demand` column; XGBoost and reconciled forecasts are excluded.

@@ -1,0 +1,764 @@
+{
+  "schema_version": 1,
+  "scope": "STEP 1–3 Capstone Summary, STEP 4A Warehouse Operations reporting and STEP 4B authored Final Research methodology; original source-specific numerical restrictions retained",
+  "authorization_basis": "User STEP 1 request, reviewed 2026-12-06, explicitly directs public-mode portfolio reporting of the listed study results, dataset facts and source-verified category comparison. This authorizes the authored summary package only; existing source-specific restrictions on raw records, original exports and embedded figures remain in force. User STEP 2 request, reviewed 2026-12-06, additionally authorizes verified dataset-quality counts and authored methodology explanations, without distributing raw records, source figures or detailed source-derived data arrays. User STEP 3 request, reviewed 2026-12-06, explicitly authorizes the listed warehouse WAPE, ablation, empirical coverage and high-demand alert summaries. Exact naive WAPE and warehouse coverage summaries were source-verified and included under the requested scope. Original images, SHAP contribution magnitudes and dated forecast arrays remain excluded.",
+  "channels": [
+    "application-packaged reporting JSON",
+    "browser chart and table display",
+    "local review screenshots"
+  ],
+  "not_authorized_by_this_package": [
+    "raw records",
+    "dated actual/prediction arrays",
+    "original CSV exports",
+    "private source files",
+    "public Git push",
+    "Render deployment"
+  ],
+  "sources": {
+    "report": {
+      "filename": "AI_Warehouse_Shipment_Forecasting_Capstone_Report (Main).docx",
+      "sha256": "7d4d5c3ff623afd3e673ab1dc42524ae255e1eac38535bf08e91d1e84363f1ac",
+      "bundled": false
+    },
+    "slides": {
+      "filename": "AI_Warehouse_Forecasting_Academic_Presentation.pptx",
+      "sha256": "0bcb6e0a30b624296ba56d079ba2846eea2e53da72a95a5f758ca75395a0e63c",
+      "bundled": false
+    },
+    "weekly": {
+      "filename": "AI_Warehouse_Shipment_Forecasting_Weekly_Presentation_Final_Protected.ipynb",
+      "sha256": "1f65e146e477de9ea48217f7ecbca31540be32581074e8ac38999d63b4908eaf",
+      "bundled": false
+    },
+    "final": {
+      "filename": "AI_Warehouse_Shipment_Forecasting_Final.ipynb",
+      "sha256": "f41cf02c5041136d36e87fe6ea04a1c6cf95dc9ece5a21b759057e45545bfa36",
+      "bundled": false
+    },
+    "readme": {
+      "filename": "README_summary.md",
+      "sha256": "11597432e4a0dfa8fb4b32db8fe8fe7dd562cc8963ed1347e6160d5b8ed5e585",
+      "bundled": false
+    }
+  },
+  "assets": [
+    {
+      "path": "capstone_summary.json",
+      "sha256": "2aa25925c09a72ddb7f6797c9487d03fd29c63438ed29cad187a5cc29345aa04",
+      "contents": "Dataset facts, four task-specific WAPE summaries, three category-year comparisons, arithmetic means and interval coverage; no actual demand values or per-record predictions. STEP 2 adds population-labeled quality counts, field names and authored workflow, feature, evaluation and dataset-role summaries; no row-level observations. STEP 3 adds warehouse WAPE, category ablation, empirical interval coverage and alert-count summaries; no demand quantities or forecast traces."
+    },
+    {
+      "path": "warehouse_operations.json",
+      "sha256": "02c6711997082bb4ef2e0213f69ea66c519e9a4d12b332ec5e7df3d2ff599302",
+      "contents": "Selected model error statistics, dimensionless EDA volatility/seasonality, hypothetical scenario assumptions and archive metadata. No actual-demand series, forecast arrays, loss outputs or raw records.",
+      "publication_status": "cleared_authored_summary",
+      "authorization_basis": "User STEP 4A request: verified authored research summaries and methodology only; source-specific restrictions on dated traces and original figures remain in force."
+    },
+    {
+      "path": "final_research_methods.json",
+      "sha256": "c22b52714eeeb9c61f32047ef53f2874915189997a630c69784aada32ebdadde",
+      "publication_status": "cleared_authored_methodology",
+      "contents": "Authored research questions, protocol definitions, workflow diagrams and pending-result identifiers. No advanced scores, empirical coverage, inference values or original figures.",
+      "authorization_basis": "STEP 4B explicitly authorizes methodological explanations for outputs awaiting clearance. No advanced empirical scores, sample counts, inference outputs or original figures are included."
+    }
+  ],
+  "references": {
+    "dataset": "Main report §3; academic presentation slides 4–5",
+    "coverage": "Main report §5.3; academic presentation slide 15; weekly notebook cell 822",
+    "rolling": "Main report §5.1, Table 1; weekly notebook cell 645; common_model_comparison.csv",
+    "annual": "Academic presentation slide 10; weekly notebook cells 699, 1531; full_year_model_comparison.csv; README_summary.md, Additional Full-Year Forecasting Results",
+    "m5": "Main report §5.4; academic presentation slide 17; weekly notebook cells 1315, 1336; m5_external_validation.csv",
+    "recursive": "Main report §6; weekly notebook cell 1407; recursive_12_week_backtest_summary.csv, Horizon_Weeks=12",
+    "category": "Main report §5.2, Table 2; academic presentation slides 12 and 14",
+    "methodology": {
+      "population": "Main report §3, paragraphs 13–14 (zero-based OOXML paragraph indices); academic presentation slides 4–5; weekly notebook cells[11], [19–20]",
+      "workflow": "Main report §§3–6; weekly notebook cell[0], weekly research sequence",
+      "features": "Main report §4.2, paragraph 23; weekly notebook cell[114] (shifted rolling means and standard deviation); group indicators described in report §4.2",
+      "evaluation": "Main report §§4.1–4.4, §5.1, §5.2, §5.4 and §6; academic presentation slide 10; existing STEP 1 experiment references",
+      "dataset_roles": "Weekly notebook cells[0], [5], [11]; final notebook cells[1], [3–4]"
+    }
+  },
+  "source_availability": "Main report and academic PPTX found on Desktop. Requested notebooks with (3)/(4) suffixes were not found; accessible unsuffixed project copies were inspected and hashed. Final notebook concerns the later retail extension; it supplies no homepage metrics; STEP 2 uses its scope narrative only to identify the later Favorita extension.",
+  "excluded_assets": "Original study exports, images, SHAP contribution magnitudes, dated forecasts, actual-demand arrays and source-linked threshold values remain under their prior publication controls. Only the selected authored summary assets are included.",
+  "notebook_cell_indexing": "Zero-based JSON cells[] indices in the hashed accessible project notebook copies.",
+  "reviewed_on": "2026-12-06",
+  "exhibits": [
+    {
+      "asset_identifier": "capstone_summary.json#/advanced/warehouse",
+      "id": "warehouse",
+      "title": "Warehouse-level model performance",
+      "source_artifact": "Weekly notebook cells[546], [549], [553], [587], [593], [1562]",
+      "evaluation_protocol": "2016 rolling one-week predictions · 207 warehouse-weeks · trained before 2016; lag inputs use earlier observed demand. A, C and S: 52 weeks each; J: 51.",
+      "metric_definition": "WAPE (%) = sum absolute error / sum absolute observed demand × 100, within each warehouse.",
+      "publication_status": "cleared_authored_summary",
+      "publication_basis": "User STEP 3 request; source-verified selected summary values only, authored chart/table display and local review screenshots. No source series or original image reuse.",
+      "verification_status": "verified_against_hashed_source_notebook_and_report"
+    },
+    {
+      "asset_identifier": "capstone_summary.json#/advanced/ablation",
+      "id": "ablation",
+      "title": "Category feature-removal analysis",
+      "source_artifact": "Main report §5.2, paragraph 83; weekly notebook cells[1143], [1146–1147], [1150–1152]",
+      "evaluation_protocol": "Category-model XGBoost · expanding annual backtests, 2014–2016 · arithmetic mean of annual category-week WAPE; not pooled WAPE.",
+      "metric_definition": "Arithmetic mean of annual category-week WAPE (%) for 2014, 2015 and 2016; lower is better.",
+      "publication_status": "cleared_authored_summary",
+      "publication_basis": "User STEP 3 request; source-verified selected summary values only, authored chart/table display and local review screenshots. No source series or original image reuse.",
+      "verification_status": "verified_against_hashed_source_notebook_and_report"
+    },
+    {
+      "asset_identifier": "capstone_summary.json#/advanced/interval",
+      "id": "interval",
+      "title": "Empirical interval coverage by warehouse",
+      "source_artifact": "Main report §5.3; academic presentation slide 15; weekly notebook cells[748], [754–756], [764], [767], [822]; separate quantile method: cell[825]",
+      "evaluation_protocol": "Empirical intervals around XGBoost warehouse forecasts · errors calibrated on 2015, evaluated retrospectively in 2016 · 207 warehouse-weeks.",
+      "metric_definition": "Observed coverage (%) = outcomes inside the interval / evaluated outcomes × 100; nominal target 90%.",
+      "publication_status": "cleared_authored_summary",
+      "publication_basis": "User STEP 3 request; source-verified selected summary values only, authored chart/table display and local review screenshots. No source series or original image reuse.",
+      "verification_status": "verified_against_hashed_source_notebook_and_report"
+    },
+    {
+      "asset_identifier": "capstone_summary.json#/advanced/alerts",
+      "id": "alerts",
+      "title": "High-demand alert outcomes",
+      "source_artifact": "Main report §5.3, paragraph 91; weekly notebook cells[771], [774], [781–784], [787]",
+      "evaluation_protocol": "2016 · empirical-interval upper-bound alerts · original warehouse-specific training-demand P90 threshold (margin 1.00) · 207 warehouse-weeks.",
+      "metric_definition": "Counts of classified warehouse-weeks; recall = captured / actual high; precision = captured / alerts. False alerts and correct non-alerts are labeled arithmetic derivations.",
+      "publication_status": "cleared_authored_summary",
+      "publication_basis": "User STEP 3 request; source-verified selected summary values only, authored chart/table display and local review screenshots. No source series or original image reuse.",
+      "verification_status": "verified_against_hashed_source_notebook_and_report"
+    },
+    {
+      "asset_identifier": "capstone_summary.json#/experiments",
+      "id": "horizons",
+      "title": "Information available at each forecast origin",
+      "source_artifact": "Main report §6; weekly notebook cell 1407; recursive_12_week_backtest_summary.csv, Horizon_Weeks=12; existing rolling and annual references",
+      "evaluation_protocol": "Rolling one-week, fixed-origin annual and restricted recursive cohorts remain separate.",
+      "metric_definition": "Qualitative protocol comparison; existing task-specific WAPE values remain in separate experiments.",
+      "publication_status": "cleared_authored_summary",
+      "publication_basis": "User STEP 3 request; source-verified selected summary values only, authored chart/table display and local review screenshots. No source series or original image reuse.",
+      "verification_status": "verified_against_hashed_source_notebook_and_report"
+    }
+  ],
+  "excluded_exhibits": [
+    {
+      "id": "original_shap",
+      "title": "Original SHAP figure and contribution magnitudes",
+      "availability": "Exact mean-absolute SHAP values exist in weekly notebook cell[1029].",
+      "restriction": "Existing publication decisions do not clear the original output or its demand-unit contribution magnitudes for this channel. No screenshot reconstruction or contribution array is published."
+    },
+    {
+      "id": "original_interval_trace",
+      "title": "Original interval forecast trace",
+      "availability": "Saved notebook plots contain actual demand, forecasts and interval bounds.",
+      "restriction": "Existing B-WOBS / B-WFORECAST controls withhold dated actuals, forecast traces and source-linked thresholds; no trace is republished."
+    },
+    {
+      "id": "original_scenario",
+      "title": "Original operational scenario chart",
+      "availability": "Saved warehouse_scenario_alerts.png exists.",
+      "restriction": "Original figure bytes and embedded scenario/source-linked values have no recorded channel clearance; no figure is republished."
+    }
+  ],
+  "warehouse_operations": {
+    "schema_version": 1,
+    "routes": [
+      "Historical Demand",
+      "Warehouse Analytics",
+      "Model Comparison",
+      "Future Forecasting",
+      "Operational Insights",
+      "Model Validation",
+      "Data Foundation"
+    ],
+    "source_artifacts": [
+      {
+        "path": "capstone_final_outputs/tables/common_model_comparison.csv",
+        "sha256": "1fa3f84d82a08c82e6f82ceb6ff5e12e21858b889953c80890b096f32db22b36",
+        "bundled": false
+      },
+      {
+        "path": "capstone_final_outputs/tables/full_year_model_comparison.csv",
+        "sha256": "eca2b683f9a632bce96065c790971448a9d2325c2494b9a2bf2527a84ab8b480",
+        "bundled": false
+      },
+      {
+        "path": "capstone_final_outputs/tables/timesfm_historical_yearly_results.csv",
+        "sha256": "c166705e0e254e232b7a9e3865bcc844f3c3378747b05414f010d7a50ac10226",
+        "bundled": false
+      },
+      {
+        "path": "capstone_final_outputs/tables/timesfm_historical_pooled_summary.csv",
+        "sha256": "df3aafceaa475989e1e540ac1cc01285e1380ec1542b85886bf628f22d29dcf6",
+        "bundled": false
+      },
+      {
+        "path": "capstone_final_outputs/tables/future_warehouse_weekly_forecasts.csv",
+        "sha256": "2bd90fff0305bb63deb1ab8fd6ab529f985ceef1f3b7e8eb4ab7d33b95df0bb0",
+        "bundled": false,
+        "selected_fields": [
+          "Forecast_Origin",
+          "Week",
+          "Horizon_Week"
+        ],
+        "publication_scope": "Origin and horizon metadata only; no quantities or source-linked thresholds."
+      }
+    ],
+    "references": {
+      "rolling": "Main report §5.1/Table 1; weekly cell[645]; common_model_comparison.csv (selected score columns only). 51 matched 2016 total-demand weeks; weekly origins with observed-history updates.",
+      "annual": "Academic presentation slide 10; README_summary.md, Full-Year Model Comparison; full_year_model_comparison.csv. End-2015 origin; 52 total-demand weeks, 2016-01-03 through 2016-12-25.",
+      "yearly": "Weekly cells[701–702]; timesfm_historical_yearly_results.csv. Fixed annual origins preceding 2014/2015; 52 target weeks per year/model. ETS configuration selected on these same folds.",
+      "pooled": "Weekly cells[701–702]; timesfm_historical_pooled_summary.csv. 2014–2015 pooled retrospective WAPE, 104 weeks/model; not an arithmetic average of annual WAPE.",
+      "metrics": "WAPE = Σ|forecast − actual| / Σ|actual| × 100; MAE = mean absolute error; RMSE = square root of mean squared error. MAE/RMSE are order-demand quantity units, not financial costs.",
+      "scenario": "Weekly notebook cells[1382–1383]. Hypothetical demand multipliers and penalty weights; original forecasts held fixed. No source-derived loss outputs or savings are distributed.",
+      "archive": "Existing future_forecasting.py / future_data.py; future_warehouse_weekly_forecasts.csv origin/horizon metadata only. No dated quantities or forecast arrays included."
+    },
+    "exhibits": [
+      {
+        "id": "volatility",
+        "title": "Relative weekly-demand variability",
+        "asset_identifier": "warehouse_operations.json#/volatility",
+        "source": "Weekly notebook cells[88–90]",
+        "publication_status": "cleared_authored_summary",
+        "verification_status": "verified_saved_output",
+        "metric_definition": "CV = weekly standard deviation / weekly mean; dimensionless; saved six-decimal ratios, not demand volumes."
+      },
+      {
+        "id": "rolling",
+        "title": "Rolling matched model scores",
+        "asset_identifier": "warehouse_operations.json#/metric_tables/rolling",
+        "source": "Main report §5.1/Table 1; weekly cell[645]; common_model_comparison.csv (selected score columns only). 51 matched 2016 total-demand weeks; weekly origins with observed-history updates.",
+        "publication_status": "cleared_authored_summary",
+        "verification_status": "verified_saved_output",
+        "metric_definition": "WAPE = Σ|forecast − actual| / Σ|actual| × 100; MAE = mean absolute error; RMSE = square root of mean squared error. MAE/RMSE are order-demand quantity units, not financial costs."
+      },
+      {
+        "id": "annual",
+        "title": "Fixed-origin annual model scores",
+        "asset_identifier": "warehouse_operations.json#/metric_tables/annual",
+        "source": "Academic presentation slide 10; README_summary.md, Full-Year Model Comparison; full_year_model_comparison.csv. End-2015 origin; 52 total-demand weeks, 2016-01-03 through 2016-12-25.",
+        "publication_status": "cleared_authored_summary",
+        "verification_status": "verified_saved_output",
+        "metric_definition": "WAPE = Σ|forecast − actual| / Σ|actual| × 100; MAE = mean absolute error; RMSE = square root of mean squared error. MAE/RMSE are order-demand quantity units, not financial costs."
+      },
+      {
+        "id": "yearly",
+        "title": "Earlier fixed-origin annual backtests",
+        "asset_identifier": "warehouse_operations.json#/metric_tables/yearly",
+        "source": "Weekly cells[701–702]; timesfm_historical_yearly_results.csv. Fixed annual origins preceding 2014/2015; 52 target weeks per year/model. ETS configuration selected on these same folds.",
+        "publication_status": "cleared_authored_summary",
+        "verification_status": "verified_saved_output",
+        "metric_definition": "WAPE = Σ|forecast − actual| / Σ|actual| × 100; MAE = mean absolute error; RMSE = square root of mean squared error. MAE/RMSE are order-demand quantity units, not financial costs."
+      },
+      {
+        "id": "scenario",
+        "title": "Hypothetical scenario assumptions",
+        "asset_identifier": "warehouse_operations.json#/scenario_assumptions",
+        "source": "Weekly notebook cells[1382–1383]. Hypothetical demand multipliers and penalty weights; original forecasts held fixed. No source-derived loss outputs or savings are distributed.",
+        "publication_status": "cleared_authored_summary",
+        "verification_status": "verified_saved_output",
+        "metric_definition": "Multipliers and weights are assumptions, not measured savings."
+      }
+    ],
+    "restrictions": {
+      "Historical Demand": [
+        "Weekly and monthly actual-demand traces",
+        "Original STL and monthly-demand figures",
+        "Exact observed warehouse/category demand marginals"
+      ],
+      "Warehouse Analytics": [
+        "Dated warehouse demand and prediction traces"
+      ],
+      "Model Comparison": [
+        "Aligned actual/prediction arrays and original source-derived plot bytes"
+      ],
+      "Future Forecasting": [
+        "Archived 2017 forecast quantity arrays and source-linked thresholds"
+      ],
+      "Operational Insights": [
+        "Original scenario image, exact demand-pressure ratios and source-derived planning-loss outputs"
+      ],
+      "Model Validation": [
+        "Dated interval forecast paths and original SHAP contribution magnitudes"
+      ],
+      "Data Foundation": [
+        "Raw source rows and unapproved composition slices",
+        "CFS approved heatmap package unavailable in this checkout"
+      ]
+    },
+    "cfs": {
+      "status": "approved_package_not_found",
+      "metric": "Counts of published CFS estimate records by area, not shipment volume, tonnage, transport value or warehouse demand.",
+      "restriction": "The referenced approved heatmap, publication approval and integrity manifest were not found in the supplied project or nearby research folders. No CFS values or replacement heatmap are invented."
+    }
+  },
+  "final_research": {
+    "scope": "STEP 4B methodology fallback only",
+    "numerical_publication_status": "pending_source_specific_clearance",
+    "clearance_record": "No newer grant supplied; existing local-development-only register and author-attestation gate retained",
+    "private_candidate_bundled": false,
+    "exhibits": [
+      {
+        "asset_id": "FR-OV-QUESTIONS",
+        "source_artifact": "Final notebook manuscript §§2–6; research_overview_data.py",
+        "dataset": [
+          "M5",
+          "Favorita"
+        ],
+        "model_configuration": "Protocol description only; no performance output",
+        "forecast_horizon": [
+          1,
+          4,
+          12,
+          26,
+          52
+        ],
+        "evaluation_period": "Retrospective rolling-origin design; exact target windows not distributed",
+        "test_cohort": "Eligibility and matched-case rules described; numerical cohort counts withheld",
+        "metric": "Methodological definition only; no empirical measurement",
+        "verification_status": "Reviewed against original pinned loader contracts and final notebook manuscript",
+        "publication_status": "cleared_authored_methodology",
+        "page": "Research Overview",
+        "type": "methodology_table"
+      },
+      {
+        "asset_id": "FR-OV-MODELS",
+        "source_artifact": "model_strategies_data.py · PROTOCOL_METHODS; final notebook manuscript §§3, 4, 6",
+        "dataset": [
+          "M5",
+          "Favorita"
+        ],
+        "model_configuration": "Protocol description only; no performance output",
+        "forecast_horizon": [
+          1,
+          4,
+          12,
+          26,
+          52
+        ],
+        "evaluation_period": "Retrospective rolling-origin design; exact target windows not distributed",
+        "test_cohort": "Eligibility and matched-case rules described; numerical cohort counts withheld",
+        "metric": "Methodological definition only; no empirical measurement",
+        "verification_status": "Reviewed against original pinned loader contracts and final notebook manuscript",
+        "publication_status": "cleared_authored_methodology",
+        "page": "Research Overview",
+        "type": "methodology_table"
+      },
+      {
+        "asset_id": "FR-RESEARCH-OVERVIEW-FLOW",
+        "source_artifact": "Final manuscript notebook · §§2–6; research_overview_sources.json · pinned artifact registry; docs/FINAL_RESEARCH_DATA_MANIFEST.md · distribution register",
+        "dataset": [
+          "M5",
+          "Favorita"
+        ],
+        "model_configuration": "Authored workflow schematic",
+        "forecast_horizon": [
+          1,
+          4,
+          12,
+          26,
+          52
+        ],
+        "evaluation_period": "Retrospective design; schematic has no dated observations",
+        "test_cohort": "Protocol-level diagram; no measured sample",
+        "metric": "None — workflow diagram",
+        "verification_status": "Reviewed against original research contracts",
+        "publication_status": "cleared_authored_methodology",
+        "page": "Research Overview",
+        "type": "workflow_diagram"
+      },
+      {
+        "asset_id": "FR-RESEARCH-OVERVIEW-WITHHELD",
+        "source_artifact": "Final manuscript notebook · §§2–6; research_overview_sources.json · pinned artifact registry; docs/FINAL_RESEARCH_DATA_MANIFEST.md · distribution register",
+        "dataset": [
+          "M5",
+          "Favorita"
+        ],
+        "model_configuration": "Exact pending artifact references",
+        "forecast_horizon": [
+          1,
+          4,
+          12,
+          26,
+          52
+        ],
+        "evaluation_period": "Retrospective design; schematic has no dated observations",
+        "test_cohort": "Protocol-level diagram; no measured sample",
+        "metric": "None — withheld result identifiers",
+        "verification_status": "Reviewed against original research contracts",
+        "publication_status": "cleared_authored_methodology",
+        "page": "Research Overview",
+        "type": "publication_register"
+      },
+      {
+        "asset_id": "FR-HZ-METRICS",
+        "source_artifact": "forecast_horizons_data.py · SCOPE, METRICS, COUNTS and prepare_forecast_horizons",
+        "dataset": [
+          "M5",
+          "Favorita"
+        ],
+        "model_configuration": "Protocol description only; no performance output",
+        "forecast_horizon": [
+          1,
+          4,
+          12,
+          26,
+          52
+        ],
+        "evaluation_period": "Retrospective rolling-origin design; exact target windows not distributed",
+        "test_cohort": "Eligibility and matched-case rules described; numerical cohort counts withheld",
+        "metric": "Methodological definition only; no empirical measurement",
+        "verification_status": "Reviewed against original pinned loader contracts and final notebook manuscript",
+        "publication_status": "cleared_authored_methodology",
+        "page": "Forecast Horizons",
+        "type": "methodology_table"
+      },
+      {
+        "asset_id": "FR-HZ-SELECTION",
+        "source_artifact": "forecast_horizons_data.py; research_overview_data.py · HORIZONS, METHODS",
+        "dataset": [
+          "M5",
+          "Favorita"
+        ],
+        "model_configuration": "Protocol description only; no performance output",
+        "forecast_horizon": [
+          1,
+          4,
+          12,
+          26,
+          52
+        ],
+        "evaluation_period": "Retrospective rolling-origin design; exact target windows not distributed",
+        "test_cohort": "Eligibility and matched-case rules described; numerical cohort counts withheld",
+        "metric": "Methodological definition only; no empirical measurement",
+        "verification_status": "Reviewed against original pinned loader contracts and final notebook manuscript",
+        "publication_status": "cleared_authored_methodology",
+        "page": "Forecast Horizons",
+        "type": "methodology_table"
+      },
+      {
+        "asset_id": "FR-FORECAST-HORIZONS-FLOW",
+        "source_artifact": "Final manuscript notebook · §§2, 4.1 and 4.3; forecast_horizons_data.py · matched coverage validation; docs/FORECAST_HORIZONS.md · publication gate",
+        "dataset": [
+          "M5",
+          "Favorita"
+        ],
+        "model_configuration": "Authored workflow schematic",
+        "forecast_horizon": [
+          1,
+          4,
+          12,
+          26,
+          52
+        ],
+        "evaluation_period": "Retrospective design; schematic has no dated observations",
+        "test_cohort": "Protocol-level diagram; no measured sample",
+        "metric": "None — workflow diagram",
+        "verification_status": "Reviewed against original research contracts",
+        "publication_status": "cleared_authored_methodology",
+        "page": "Forecast Horizons",
+        "type": "workflow_diagram"
+      },
+      {
+        "asset_id": "FR-FORECAST-HORIZONS-WITHHELD",
+        "source_artifact": "Final manuscript notebook · §§2, 4.1 and 4.3; forecast_horizons_data.py · matched coverage validation; docs/FORECAST_HORIZONS.md · publication gate",
+        "dataset": [
+          "M5",
+          "Favorita"
+        ],
+        "model_configuration": "Exact pending artifact references",
+        "forecast_horizon": [
+          1,
+          4,
+          12,
+          26,
+          52
+        ],
+        "evaluation_period": "Retrospective design; schematic has no dated observations",
+        "test_cohort": "Protocol-level diagram; no measured sample",
+        "metric": "None — withheld result identifiers",
+        "verification_status": "Reviewed against original research contracts",
+        "publication_status": "cleared_authored_methodology",
+        "page": "Forecast Horizons",
+        "type": "publication_register"
+      },
+      {
+        "asset_id": "FR-NS-COMPONENTS",
+        "source_artifact": "research_overview_data.py · COMPONENTS; final manuscript notebook §3",
+        "dataset": [
+          "M5",
+          "Favorita"
+        ],
+        "model_configuration": "Protocol description only; no performance output",
+        "forecast_horizon": [
+          1,
+          4,
+          12,
+          26,
+          52
+        ],
+        "evaluation_period": "Retrospective rolling-origin design; exact target windows not distributed",
+        "test_cohort": "Eligibility and matched-case rules described; numerical cohort counts withheld",
+        "metric": "Methodological definition only; no empirical measurement",
+        "verification_status": "Reviewed against original pinned loader contracts and final notebook manuscript",
+        "publication_status": "cleared_authored_methodology",
+        "page": "Numerical Stability",
+        "type": "methodology_table"
+      },
+      {
+        "asset_id": "FR-NS-CHECKS",
+        "source_artifact": "numerical_stability_data.py · _ablation_scores and _matched_correction",
+        "dataset": [
+          "M5",
+          "Favorita"
+        ],
+        "model_configuration": "Protocol description only; no performance output",
+        "forecast_horizon": [
+          1,
+          4,
+          12,
+          26,
+          52
+        ],
+        "evaluation_period": "Retrospective rolling-origin design; exact target windows not distributed",
+        "test_cohort": "Eligibility and matched-case rules described; numerical cohort counts withheld",
+        "metric": "Methodological definition only; no empirical measurement",
+        "verification_status": "Reviewed against original pinned loader contracts and final notebook manuscript",
+        "publication_status": "cleared_authored_methodology",
+        "page": "Numerical Stability",
+        "type": "methodology_table"
+      },
+      {
+        "asset_id": "FR-NUMERICAL-STABILITY-FLOW",
+        "source_artifact": "Final manuscript notebook · §4.1 Table 1 / Figures 3–4; numerical_stability_data.py · saved correction and ablation checks; research_overview_sources.json · matched, ablations pins",
+        "dataset": [
+          "M5",
+          "Favorita"
+        ],
+        "model_configuration": "Authored workflow schematic",
+        "forecast_horizon": [
+          1,
+          4,
+          12,
+          26,
+          52
+        ],
+        "evaluation_period": "Retrospective design; schematic has no dated observations",
+        "test_cohort": "Protocol-level diagram; no measured sample",
+        "metric": "None — workflow diagram",
+        "verification_status": "Reviewed against original research contracts",
+        "publication_status": "cleared_authored_methodology",
+        "page": "Numerical Stability",
+        "type": "workflow_diagram"
+      },
+      {
+        "asset_id": "FR-NUMERICAL-STABILITY-WITHHELD",
+        "source_artifact": "Final manuscript notebook · §4.1 Table 1 / Figures 3–4; numerical_stability_data.py · saved correction and ablation checks; research_overview_sources.json · matched, ablations pins",
+        "dataset": [
+          "M5",
+          "Favorita"
+        ],
+        "model_configuration": "Exact pending artifact references",
+        "forecast_horizon": [
+          1,
+          4,
+          12,
+          26,
+          52
+        ],
+        "evaluation_period": "Retrospective design; schematic has no dated observations",
+        "test_cohort": "Protocol-level diagram; no measured sample",
+        "metric": "None — withheld result identifiers",
+        "verification_status": "Reviewed against original research contracts",
+        "publication_status": "cleared_authored_methodology",
+        "page": "Numerical Stability",
+        "type": "publication_register"
+      },
+      {
+        "asset_id": "FR-MS-FAMILIES",
+        "source_artifact": "Final manuscript notebook §§3, 4.2, 6; model_strategies_data.py",
+        "dataset": [
+          "M5",
+          "Favorita"
+        ],
+        "model_configuration": "Protocol description only; no performance output",
+        "forecast_horizon": [
+          1,
+          4,
+          12,
+          26,
+          52
+        ],
+        "evaluation_period": "Retrospective rolling-origin design; exact target windows not distributed",
+        "test_cohort": "Eligibility and matched-case rules described; numerical cohort counts withheld",
+        "metric": "Methodological definition only; no empirical measurement",
+        "verification_status": "Reviewed against original pinned loader contracts and final notebook manuscript",
+        "publication_status": "cleared_authored_methodology",
+        "page": "Model Strategies",
+        "type": "methodology_table"
+      },
+      {
+        "asset_id": "FR-MS-PROTOCOL",
+        "source_artifact": "model_strategies_data.py · PROTOCOL_METHODS, _v3_scores and _r16_scores",
+        "dataset": [
+          "M5",
+          "Favorita"
+        ],
+        "model_configuration": "Protocol description only; no performance output",
+        "forecast_horizon": [
+          1,
+          4,
+          12,
+          26,
+          52
+        ],
+        "evaluation_period": "Retrospective rolling-origin design; exact target windows not distributed",
+        "test_cohort": "Eligibility and matched-case rules described; numerical cohort counts withheld",
+        "metric": "Methodological definition only; no empirical measurement",
+        "verification_status": "Reviewed against original pinned loader contracts and final notebook manuscript",
+        "publication_status": "cleared_authored_methodology",
+        "page": "Model Strategies",
+        "type": "methodology_table"
+      },
+      {
+        "asset_id": "FR-MODEL-STRATEGIES-FLOW",
+        "source_artifact": "Final manuscript notebook · §4.2 Table 2 / Figure 6 and §6 Figure 8; model_strategies_data.py · separate V3/R16 contracts; research_overview_sources.json · strategies, meta_scores and meta_coverage pins",
+        "dataset": [
+          "M5",
+          "Favorita"
+        ],
+        "model_configuration": "Authored workflow schematic",
+        "forecast_horizon": [
+          1,
+          4,
+          12,
+          26,
+          52
+        ],
+        "evaluation_period": "Retrospective design; schematic has no dated observations",
+        "test_cohort": "Protocol-level diagram; no measured sample",
+        "metric": "None — workflow diagram",
+        "verification_status": "Reviewed against original research contracts",
+        "publication_status": "cleared_authored_methodology",
+        "page": "Model Strategies",
+        "type": "workflow_diagram"
+      },
+      {
+        "asset_id": "FR-MODEL-STRATEGIES-WITHHELD",
+        "source_artifact": "Final manuscript notebook · §4.2 Table 2 / Figure 6 and §6 Figure 8; model_strategies_data.py · separate V3/R16 contracts; research_overview_sources.json · strategies, meta_scores and meta_coverage pins",
+        "dataset": [
+          "M5",
+          "Favorita"
+        ],
+        "model_configuration": "Exact pending artifact references",
+        "forecast_horizon": [
+          1,
+          4,
+          12,
+          26,
+          52
+        ],
+        "evaluation_period": "Retrospective design; schematic has no dated observations",
+        "test_cohort": "Protocol-level diagram; no measured sample",
+        "metric": "None — withheld result identifiers",
+        "verification_status": "Reviewed against original research contracts",
+        "publication_status": "cleared_authored_methodology",
+        "page": "Model Strategies",
+        "type": "publication_register"
+      },
+      {
+        "asset_id": "FR-RV-EVIDENCE",
+        "source_artifact": "Final manuscript validation discussion; research_validation_data.py · evidence contract",
+        "dataset": [
+          "M5",
+          "Favorita"
+        ],
+        "model_configuration": "Protocol description only; no performance output",
+        "forecast_horizon": [
+          1,
+          4,
+          12,
+          26,
+          52
+        ],
+        "evaluation_period": "Retrospective rolling-origin design; exact target windows not distributed",
+        "test_cohort": "Eligibility and matched-case rules described; numerical cohort counts withheld",
+        "metric": "Methodological definition only; no empirical measurement",
+        "verification_status": "Reviewed against original pinned loader contracts and final notebook manuscript",
+        "publication_status": "cleared_authored_methodology",
+        "page": "Research Validation",
+        "type": "methodology_table"
+      },
+      {
+        "asset_id": "FR-RV-PROTOCOL",
+        "source_artifact": "research_validation_data.py · _validated_inference; final manuscript notebook §§2–3, 4.3, 6",
+        "dataset": [
+          "M5",
+          "Favorita"
+        ],
+        "model_configuration": "Protocol description only; no performance output",
+        "forecast_horizon": [
+          1,
+          4,
+          12,
+          26,
+          52
+        ],
+        "evaluation_period": "Retrospective rolling-origin design; exact target windows not distributed",
+        "test_cohort": "Eligibility and matched-case rules described; numerical cohort counts withheld",
+        "metric": "Methodological definition only; no empirical measurement",
+        "verification_status": "Reviewed against original pinned loader contracts and final notebook manuscript",
+        "publication_status": "cleared_authored_methodology",
+        "page": "Research Validation",
+        "type": "methodology_table"
+      },
+      {
+        "asset_id": "FR-RESEARCH-VALIDATION-FLOW",
+        "source_artifact": "Final manuscript notebook · §4.3 Figure 7 and §6 R19; research_validation_data.py · family, interval and coverage checks; validation_evidence.json · private curated replay receipt",
+        "dataset": [
+          "M5",
+          "Favorita"
+        ],
+        "model_configuration": "Authored workflow schematic",
+        "forecast_horizon": [
+          1,
+          4,
+          12,
+          26,
+          52
+        ],
+        "evaluation_period": "Retrospective design; schematic has no dated observations",
+        "test_cohort": "Protocol-level diagram; no measured sample",
+        "metric": "None — workflow diagram",
+        "verification_status": "Reviewed against original research contracts",
+        "publication_status": "cleared_authored_methodology",
+        "page": "Research Validation",
+        "type": "workflow_diagram"
+      },
+      {
+        "asset_id": "FR-RESEARCH-VALIDATION-WITHHELD",
+        "source_artifact": "Final manuscript notebook · §4.3 Figure 7 and §6 R19; research_validation_data.py · family, interval and coverage checks; validation_evidence.json · private curated replay receipt",
+        "dataset": [
+          "M5",
+          "Favorita"
+        ],
+        "model_configuration": "Exact pending artifact references",
+        "forecast_horizon": [
+          1,
+          4,
+          12,
+          26,
+          52
+        ],
+        "evaluation_period": "Retrospective design; schematic has no dated observations",
+        "test_cohort": "Protocol-level diagram; no measured sample",
+        "metric": "None — withheld result identifiers",
+        "verification_status": "Reviewed against original research contracts",
+        "publication_status": "cleared_authored_methodology",
+        "page": "Research Validation",
+        "type": "publication_register"
+      }
+    ],
+    "authorization_basis": "User STEP 4B §8: for outputs awaiting clearance, show permitted methodology and identify the exact withheld result. No new numerical clearance is inferred."
+  }
+}

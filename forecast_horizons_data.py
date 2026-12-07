@@ -6,7 +6,6 @@ import numpy as np
 import pandas as pd
 
 from data_loading import DataIssue
-from deployment.analytics_access import retail_datasets
 from research_overview_data import DATASETS, EXPORT_DIRECTORY, HORIZONS, METHODS, read_pinned_research_exports
 
 
@@ -43,12 +42,11 @@ def _positive_counts(frame):
 def prepare_forecast_horizons(dataset: str, scores: pd.DataFrame, origins: pd.DataFrame) -> ForecastHorizonData:
     if dataset not in DATASETS:
         raise DataIssue("Choose M5 or Favorita for the final retail study.")
-    datasets = retail_datasets(DATASETS)
-    coverage = origins.loc[origins.dataset.isin(datasets), ["dataset", "horizon", *ORIGINS]]
+    coverage = origins.loc[origins.dataset.isin(DATASETS), ["dataset", "horizon", *ORIGINS]]
     coverage = coverage.set_index(["dataset", "horizon"], verify_integrity=True)
-    keys = pd.MultiIndex.from_product([datasets, HORIZONS], names=["dataset", "horizon"])
+    keys = pd.MultiIndex.from_product([DATASETS, HORIZONS], names=["dataset", "horizon"])
     if set(coverage.index) != set(keys) or not _positive_counts(coverage):
-        raise DataIssue("The coverage export must report origin counts for the selected scope and all five horizons.")
+        raise DataIssue("The coverage export must report origin counts for both retailers and all five horizons.")
     if coverage.nonoverlapping_origins.gt(coverage.overlapping_origins).any():
         raise DataIssue("Disjoint origin counts exceed all scored origins.")
 

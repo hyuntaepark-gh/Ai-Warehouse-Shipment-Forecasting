@@ -1,7 +1,5 @@
 """Final Research workspace for matched stability and component experiments."""
 
-from deployment.analytics_access import data_path, selected, download_view, table_view
-
 import json
 from math import log10
 
@@ -160,7 +158,7 @@ def safeguards_figure(data):
 
 def _controls():
     with st.container(key="stability_controls", horizontal=True, vertical_alignment="bottom", gap="xsmall"):
-        dataset = selected("dataset") or st.segmented_control(
+        dataset = st.segmented_control(
             "Retail dataset", DATASETS, default="Favorita", required=True,
             key="stability_dataset", persist_state="session",
         )
@@ -194,7 +192,7 @@ def _results(data, condition):
 
 
 def _details(data):
-    registry = json.loads(data_path("research_overview_sources.json", SOURCE_REGISTRY).read_text(encoding="utf-8"))["artifacts"]
+    registry = json.loads(SOURCE_REGISTRY.read_text(encoding="utf-8"))["artifacts"]
     for key in SOURCES:
         pin = registry[key]
         source_detail(f'{pin["path"]} · {pin["source_file"]} · {pin["run_id"]} · {pin["section"]}')
@@ -208,16 +206,16 @@ def _details(data):
         **coverage,
     )
     with data_section("Component ablations · V3", "Full Data Tables"):
-        table_view(ablations[["component", "complete_rows", "failed_rows", "full_cohort_WAPE",
+        st.dataframe(ablations[["component", "complete_rows", "failed_rows", "full_cohort_WAPE",
                                "full_cohort_delta_pp", "status", "comparison_available"]],
                      hide_index=True, width="stretch")
     with data_section("Matched original and stabilized scores · V1 and V2", "Full Data Tables"):
-        table_view(correction, hide_index=True, width="stretch")
+        st.dataframe(correction, hide_index=True, width="stretch")
     with data_section("Selected retailer, horizon and strategy", "CSV Downloads"):
         for label, frame, key in (
             ("Component ablations", ablations, "ablations"), ("Matched correction", correction, "correction")
         ):
-            download_view(
+            st.download_button(
                 f"Download {label.lower()}", frame.to_csv(index=False),
                 file_name=f"{data.dataset.lower()}_{data.horizon}wk_{data.method}_{key}.csv",
                 mime="text/csv", key=f"stability_download_{key}", on_click="ignore",

@@ -1,6 +1,4 @@
 """Native chart toolbars and one page-level data center; presentation only."""
-
-from deployment.analytics_access import display_only, download_view, table_view
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
@@ -125,9 +123,6 @@ def data_section(title,category='Methodology'):
             st.markdown('**'+title+'**')
             yield
         return
-    if category not in access.sections:
-        yield
-        return
     with access.sections[category]:
         st.markdown('#### '+title)
         yield
@@ -149,19 +144,18 @@ def download_frame(frame,name,*,key=None,label='Download CSV',filename=None,sour
     access=_access.get()
     key=key or 'download_'+name
     filename=filename or name+'.csv'
-    data=None if display_only() else frame.to_csv(index=False)
+    data=frame.to_csv(index=False)
     if access and key in access.frames:
         return
     if access:
         access.frames.add(key)
         with access.sections['Full Data Tables']:
             st.markdown('#### '+name.replace('_',' ').title())
-            table_view(readable_table(frame),hide_index=True,width='stretch')
-        if 'CSV Downloads' in access.sections and not display_only():
-            with access.sections['CSV Downloads']:
-                download_view(label+' · '+name.replace('_',' '),data,file_name=filename,mime='text/csv',key=key,on_click='ignore')
+            st.dataframe(readable_table(frame),hide_index=True,width='stretch')
+        with access.sections['CSV Downloads']:
+            st.download_button(label+' · '+name.replace('_',' '),data,file_name=filename,mime='text/csv',key=key,on_click='ignore')
         for source in sources:
             source_detail(source)
     else:
-        table_view(readable_table(frame),hide_index=True,width='stretch')
-        download_view(label,data,file_name=filename,mime='text/csv',key=key,on_click='ignore')
+        st.dataframe(readable_table(frame),hide_index=True,width='stretch')
+        st.download_button(label,data,file_name=filename,mime='text/csv',key=key,on_click='ignore')

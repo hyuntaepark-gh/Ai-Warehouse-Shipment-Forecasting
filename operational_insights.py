@@ -1,8 +1,6 @@
 """Illustrative decision support with explicit boundaries between evidence types."""
 import plotly.express as px
 import streamlit as st
-
-from deployment.analytics_access import selected as approved_selection
 from chart_access import chart_header, chart_options, chart_view, data_section, filters, download_frame, source_detail
 from product_layout import boundary, scope
 
@@ -105,7 +103,7 @@ def planning_panel(directory):
         data_download(records, "operations_warehouse_detail")
     with data_section("Methodology, source planning considerations & validation", 'Methodology'):
         st.write("Ratio = archived projected demand / exported Historical_P90. The comparison uses each warehouse’s maximum ratio within the selected horizon. The heatmap shows the individual weekly ratios on a fixed 0–100% color scale. This is not a new risk score, capacity utilization or model performance measure.")
-        st.write("The P90 estimation window, quantile method and Normal/Watch classification rules are not provided. No category rule is inferred. Forecasts originate on December 25, 2016; complete 2017 warehouse-week outcomes and future forecast bounds are unavailable.")
+        st.write("The P90 estimation window, quantile method and Normal/Watch classification rules are not provided. No category rule is inferred. Forecasts originate on December 25, 2016; complete 2017 warehouse-week outcomes and future forecast bounds are unavailable (53 sparse raw January records exist).")
         st.write("Change = (projected horizon weekly mean / exported recent four-week observed mean − 1) × 100. No cause is inferred. The actual-demand export has 51 observed weeks per warehouse, Jan 10–Dec 25, 2016; it is not annualized.")
         for record in summary.itertuples():
             st.write(f"**{record.Warehouse} · {record.Illustrative_Risk_Level}** — source illustrative consideration: {record.Planning_Consideration}")
@@ -220,7 +218,7 @@ def render_operational():
     with st.container(key="ops_product"):
         boundary("Illustrative projections from 25 December 2016. Complete 2017 outcomes are unavailable. "
                  "P90 measures historical demand. Physical capacity and forecast bounds are unavailable.")
-        view = approved_selection("planning") or st.segmented_control("Operational evidence", VIEWS, default=VIEWS[0],
+        view = st.segmented_control("Operational evidence", VIEWS, default=VIEWS[0],
             format_func=lambda v: {VIEWS[0]: "Planning outlook", VIEWS[1]: "Historical", VIEWS[2]: "Scenarios"}[v],
             key="ops_view", label_visibility="collapsed", persist_state="session")
         if view is None:

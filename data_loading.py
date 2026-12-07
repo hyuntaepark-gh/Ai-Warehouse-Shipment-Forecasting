@@ -1,6 +1,4 @@
 """Read-only capstone access. No model training, forecasting, or source writes."""
-
-from deployment.analytics_access import data_path
 from pathlib import Path
 import json
 import os
@@ -16,7 +14,7 @@ class DataIssue(ValueError):
 
 
 def source_directory():
-    return data_path("capstone_final_outputs", Path(os.environ.get("CAPSTONE_DATA_DIR", ROOT / "capstone_final_outputs"))).resolve()
+    return Path(os.environ.get("CAPSTONE_DATA_DIR", ROOT / "capstone_final_outputs")).resolve()
 
 
 def source_path(directory, relative):

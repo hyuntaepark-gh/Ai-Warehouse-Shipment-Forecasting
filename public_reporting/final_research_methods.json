@@ -1,0 +1,961 @@
+{
+  "schema_version": 1,
+  "publication_status": "cleared_authored_methodology",
+  "authorization_basis": "STEP 4B explicitly authorizes methodological explanations for outputs awaiting clearance. No advanced empirical scores, sample counts, inference outputs or original figures are included.",
+  "datasets": {
+    "M5": "Retail store sales benchmark; eligibility is frozen from development history. Not a warehouse shipment dataset.",
+    "Favorita": "Retail grocery sales benchmark; eligible stores and complete cases follow the saved protocol. Not a warehouse shipment dataset."
+  },
+  "pages": {
+    "Research Overview": {
+      "kicker": "ADVANCED RETAIL FORECASTING",
+      "objective": "Study how forecast horizon, numerical safeguards and model-selection rules affect retrospective store-level retail forecasting.",
+      "context": "M5 and Favorita are retail sales benchmarks. They are separate from the original Rutgers MITA Historical Product Demand warehouse experiment and do not measure warehouse shipments.",
+      "cards": [
+        [
+          "Study design",
+          "Retrospective"
+        ],
+        [
+          "Datasets",
+          "M5 · Favorita"
+        ],
+        [
+          "Numerical release",
+          "Awaiting clearance"
+        ]
+      ],
+      "flow": [
+        [
+          "Dataset",
+          "Retail sales → store-week targets"
+        ],
+        [
+          "Forecast configuration",
+          "Horizon, eligible origins and preprocessing"
+        ],
+        [
+          "Model strategy",
+          "Ridge, combinations and selectors"
+        ],
+        [
+          "Evaluation",
+          "Matched complete-case WAPE"
+        ],
+        [
+          "Validation",
+          "Paired inference and artifact checks"
+        ]
+      ],
+      "tables": [
+        {
+          "id": "FR-OV-QUESTIONS",
+          "title": "Questions and experimental design",
+          "rows": [
+            {
+              "Question": "Does horizon change relative error?",
+              "Design": "V2 DirectRidge versus RecursiveRidge at 1, 4, 12, 26 and 52 weeks",
+              "Boundary": "Within-horizon matched observations; no common cohort assumed across horizons"
+            },
+            {
+              "Question": "Which safeguards affect numerical behavior?",
+              "Design": "Matched V1 → V2 correction; separate V3 single-component removals",
+              "Boundary": "Correction and ablation are different experiments"
+            },
+            {
+              "Question": "Can adaptive selection improve forecasts?",
+              "Design": "V3 reference strategies; separate R16 meta-comparators",
+              "Boundary": "Development selection and outer evaluation remain distinct"
+            },
+            {
+              "Question": "How strong is the evidence?",
+              "Design": "V3 and R19 paired block-bootstrap families; frozen-artifact verification",
+              "Boundary": "Replay, independent reproduction and prospective validation are separate claims"
+            }
+          ],
+          "source": "Final notebook manuscript §§2–6; research_overview_data.py"
+        },
+        {
+          "id": "FR-OV-MODELS",
+          "title": "Model families",
+          "rows": [
+            {
+              "Family": "DirectRidge",
+              "Role": "Separate direct horizon targets; future targets unavailable at the origin"
+            },
+            {
+              "Family": "RecursiveRidge",
+              "Role": "One-step forecasts fed back into subsequent steps"
+            },
+            {
+              "Family": "V3 references",
+              "Role": "HorizonOnly, HorizonRegime, EqualWeight, SeasonalBlend, DevConvexBlend and DirectPooledHGB"
+            },
+            {
+              "Family": "R16 adapted meta-models",
+              "Role": "MetaHardClassifier and MetaLossBlend; eligibility requires sufficient development windows"
+            }
+          ],
+          "source": "model_strategies_data.py · PROTOCOL_METHODS; final notebook manuscript §§3, 4, 6"
+        }
+      ],
+      "interpretation": "The public record supports explaining the design. Numerical principal findings remain pending asset-specific clearance; no winner is inferred from the absence of published scores.",
+      "limitations": "Retrospective development included prior inspection. Two retail datasets do not establish warehouse-operational transfer, realized savings, independent reproduction or prospective reliability.",
+      "withheld": [
+        "V2 complete_all_origins DirectRidge/RecursiveRidge WAPE and mean-origin WAPE, all five horizons",
+        "V3 component and strategy scores; R16 meta-comparator scores",
+        "V3/R19 effects, intervals and significance outputs"
+      ],
+      "sources": [
+        "Final manuscript notebook · §§2–6",
+        "research_overview_sources.json · pinned artifact registry",
+        "docs/FINAL_RESEARCH_DATA_MANIFEST.md · distribution register"
+      ]
+    },
+    "Forecast Horizons": {
+      "kicker": "V2 · HORIZON DESIGN",
+      "objective": "Compare direct and recursive forecasts only where dataset, horizon, targets and eligible observations match.",
+      "context": "The saved protocol contains five horizons. Longer horizons can have fewer eligible origins and different target coverage; a horizon curve is not a same-cohort causal experiment.",
+      "cards": [
+        [
+          "Protocol",
+          "V2"
+        ],
+        [
+          "Horizons",
+          "1 · 4 · 12 · 26 · 52"
+        ],
+        [
+          "Public error scores",
+          "Withheld"
+        ]
+      ],
+      "flow": [
+        [
+          "Forecast origin",
+          "Use observations available at the origin"
+        ],
+        [
+          "Direct path",
+          "Predict the horizon target from origin information"
+        ],
+        [
+          "Recursive path",
+          "Predict one step and feed it into later steps"
+        ],
+        [
+          "Evaluation mask",
+          "Intersect complete observations within the horizon"
+        ]
+      ],
+      "tables": [
+        {
+          "id": "FR-HZ-METRICS",
+          "title": "Error and sample-coverage contract",
+          "rows": [
+            {
+              "Field": "wape",
+              "Meaning": "Pooled absolute error / pooled actual demand × 100",
+              "Comparison rule": "Identical complete_all_origins observations for the selected pair"
+            },
+            {
+              "Field": "mean_origin_wape",
+              "Meaning": "Arithmetic mean of origin-level pooled WAPE",
+              "Comparison rule": "Selection quantity differs from pooled reporting WAPE; do not substitute"
+            },
+            {
+              "Field": "origins, stores, store_weeks",
+              "Meaning": "Saved eligible test coverage",
+              "Comparison rule": "Counts must match within the selected horizon; no interpolation across horizons"
+            },
+            {
+              "Field": "overlapping / nonoverlapping origins",
+              "Meaning": "Forecast windows can share targets; disjoint coverage informs replication",
+              "Comparison rule": "Do not treat overlapping targets as independent samples"
+            }
+          ],
+          "source": "forecast_horizons_data.py · SCOPE, METRICS, COUNTS and prepare_forecast_horizons"
+        },
+        {
+          "id": "FR-HZ-SELECTION",
+          "title": "Selected forecast configuration",
+          "rows": [],
+          "source": "forecast_horizons_data.py; research_overview_data.py · HORIZONS, METHODS"
+        }
+      ],
+      "interpretation": "Without cleared error values, relative performance is withheld. Compare DirectRidge with RecursiveRidge inside a selected dataset and horizon; retain both pooled WAPE and mean-origin WAPE with their original names.",
+      "limitations": "Cross-horizon changes can reflect changed cohorts as well as forecast distance. Annual scores alone cannot establish significance. Missing scores remain missing.",
+      "withheld": [
+        "tables/horizon_scores.csv · V2 · complete_all_origins · DirectRidge/RecursiveRidge · horizons 1/4/12/26/52",
+        "tables/origin_counts.csv · exact overlapping/disjoint origin counts and associated test coverage"
+      ],
+      "sources": [
+        "Final manuscript notebook · §§2, 4.1 and 4.3",
+        "forecast_horizons_data.py · matched coverage validation",
+        "docs/FORECAST_HORIZONS.md · publication gate"
+      ]
+    },
+    "Numerical Stability": {
+      "kicker": "MATCHED CORRECTION · V3 ABLATION",
+      "objective": "Separate an observed matched numerical correction from the effect of removing one preprocessing component.",
+      "context": "The V1 → V2 comparison requires the pinned prior run, matched target keys, actuals and masks. V3 removes one component from FullControl while preserving the reference cohort.",
+      "cards": [
+        [
+          "Correction",
+          "V1 → V2"
+        ],
+        [
+          "Ablation",
+          "One component"
+        ],
+        [
+          "Public numerical deltas",
+          "Withheld"
+        ]
+      ],
+      "flow": [
+        [
+          "Frozen reference",
+          "Pin run and target population"
+        ],
+        [
+          "Controlled change",
+          "Correct numerics or remove one component"
+        ],
+        [
+          "Coverage check",
+          "Complete rows, failures and success fraction"
+        ],
+        [
+          "Compare",
+          "Matched WAPE and percentage-point delta"
+        ]
+      ],
+      "tables": [
+        {
+          "id": "FR-NS-COMPONENTS",
+          "title": "Saved preprocessing configurations",
+          "rows": [
+            {
+              "Configuration": "FullControl",
+              "Meaning": "Reference pipeline with all safeguards"
+            },
+            {
+              "Configuration": "NoLog",
+              "Meaning": "Remove the log transformation"
+            },
+            {
+              "Configuration": "NoStoreScale",
+              "Meaning": "Remove store-level scaling"
+            },
+            {
+              "Configuration": "NoStandardization",
+              "Meaning": "Remove feature standardization"
+            },
+            {
+              "Configuration": "NoUpperCap",
+              "Meaning": "Remove historical upper-bound safeguard"
+            }
+          ],
+          "source": "research_overview_data.py · COMPONENTS; final manuscript notebook §3"
+        },
+        {
+          "id": "FR-NS-CHECKS",
+          "title": "Conditions for a controlled numerical claim",
+          "rows": [
+            {
+              "Check": "Matched correction",
+              "Required evidence": "Pinned prior run, matching complete-row count and verified V1/V2 difference"
+            },
+            {
+              "Check": "V3 FullControl",
+              "Required evidence": "Same saved complete-case reference as V2; retain original horizon and strategy"
+            },
+            {
+              "Check": "Single-component removal",
+              "Required evidence": "Reference match, zero failed eligible rows and complete successful fraction before full-cohort scoring"
+            },
+            {
+              "Check": "Invalid or missing configuration",
+              "Required evidence": "Unavailable result remains null; never display as zero error or as a successful run"
+            }
+          ],
+          "source": "numerical_stability_data.py · _ablation_scores and _matched_correction"
+        }
+      ],
+      "interpretation": "Observed WAPE changes describe these controlled saved comparisons. Attributing a change to a broader mechanism is an interpretation, not a new experiment. Single removals do not estimate component interactions.",
+      "limitations": "This is not a factorial design. A failed-row subset cannot be ranked against a full cohort. No error-distribution plot is published because row-level error arrays are not cleared.",
+      "withheld": [
+        "tables/matched_stability.csv · pinned V1/V2 matched correction and percentage-point differences",
+        "tables/component_ablations.csv · V3 full-cohort and matched-success WAPE, failure counts and component deltas"
+      ],
+      "sources": [
+        "Final manuscript notebook · §4.1 Table 1 / Figures 3–4",
+        "numerical_stability_data.py · saved correction and ablation checks",
+        "research_overview_sources.json · matched, ablations pins"
+      ]
+    },
+    "Model Strategies": {
+      "kicker": "SEPARATE V3 AND R16 PROTOCOLS",
+      "objective": "Explain how fixed references, combinations, regime selection and adapted meta-models are compared within their own experimental protocols.",
+      "context": "V3 reference benchmarking and R16 adapted meta-comparators are separate studies. A shared method name does not authorize a cross-protocol leaderboard.",
+      "cards": [
+        [
+          "Selection",
+          "Development only"
+        ],
+        [
+          "Protocols",
+          "V3 / R16"
+        ],
+        [
+          "Public rankings",
+          "Withheld"
+        ]
+      ],
+      "flow": [
+        [
+          "Candidates",
+          "Ridge and protocol-specific references"
+        ],
+        [
+          "Development",
+          "Eligible historical windows only"
+        ],
+        [
+          "Freeze selection",
+          "Horizon, regime or meta-model rule"
+        ],
+        [
+          "Outer evaluation",
+          "Matched protocol-specific complete rows"
+        ]
+      ],
+      "tables": [
+        {
+          "id": "FR-MS-FAMILIES",
+          "title": "Candidate-selection rules",
+          "rows": [
+            {
+              "Strategy": "HorizonOnly",
+              "Rule": "Choose using development evidence for the forecast horizon"
+            },
+            {
+              "Strategy": "HorizonRegime",
+              "Rule": "Condition the development selection on horizon and regime"
+            },
+            {
+              "Strategy": "EqualWeight / SeasonalBlend",
+              "Rule": "Use the saved reference combination rules"
+            },
+            {
+              "Strategy": "DevConvexBlend",
+              "Rule": "Choose convex combination weights from development windows"
+            },
+            {
+              "Strategy": "DirectPooledHGB",
+              "Rule": "Lead-conditioned pooled boosting benchmark in V3"
+            },
+            {
+              "Strategy": "MetaHardClassifier / MetaLossBlend",
+              "Rule": "Adapted meta-selection rules in R16; require sufficient eligible development windows"
+            }
+          ],
+          "source": "Final manuscript notebook §§3, 4.2, 6; model_strategies_data.py"
+        },
+        {
+          "id": "FR-MS-PROTOCOL",
+          "title": "Selected experimental protocol",
+          "rows": [],
+          "source": "model_strategies_data.py · PROTOCOL_METHODS, _v3_scores and _r16_scores"
+        }
+      ],
+      "interpretation": "A strategy can rank differently when its eligible targets, development windows or aggregation criterion change. Compare scores only after aligning dataset, protocol, horizon and complete store-week cohort.",
+      "limitations": "The strategies are exploratory retrospective comparisons. A non-estimable meta-model has no score; it cannot be assigned the reference score or placed in a ranking. No independent or prospective superiority is established.",
+      "withheld": [
+        "tables/model_strategies.csv · V3 reference-strategy WAPE by dataset/horizon",
+        "tables/meta_scores.csv and tables/meta_coverage.csv · R16 WAPE, eligibility and non-estimable cases"
+      ],
+      "sources": [
+        "Final manuscript notebook · §4.2 Table 2 / Figure 6 and §6 Figure 8",
+        "model_strategies_data.py · separate V3/R16 contracts",
+        "research_overview_sources.json · strategies, meta_scores and meta_coverage pins"
+      ]
+    },
+    "Research Validation": {
+      "kicker": "INFERENCE · REPLAY · LIMITATIONS",
+      "objective": "Separate statistical uncertainty from artifact integrity, workflow replay, independent reproduction and prospective validation.",
+      "context": "Saved paired inference uses disjoint-origin block resampling. V3 and R19 have separate comparison families. Estimates, intervals and multiplicity corrections must retain their original family and status.",
+      "cards": [
+        [
+          "Bootstrap",
+          "Paired blocks"
+        ],
+        [
+          "Inference",
+          "Exploratory"
+        ],
+        [
+          "Public statistics",
+          "Withheld"
+        ]
+      ],
+      "flow": [
+        [
+          "Freeze artifacts",
+          "Record hashes and schemas"
+        ],
+        [
+          "Pair forecasts",
+          "Same targets and eligible observations"
+        ],
+        [
+          "Resample blocks",
+          "Preserve temporal dependence"
+        ],
+        [
+          "Interpret limits",
+          "Coverage, multiplicity and evidence type"
+        ]
+      ],
+      "tables": [
+        {
+          "id": "FR-RV-EVIDENCE",
+          "title": "What each kind of validation establishes",
+          "rows": [
+            {
+              "Evidence": "A · Artifact verification",
+              "Establishes": "Saved bytes, schema and recorded aggregates match their pinned artifacts",
+              "Does not establish": "A fresh independent execution or predictive validity"
+            },
+            {
+              "Evidence": "B · Workflow replay",
+              "Establishes": "An existing workflow or artifact calculation can be replayed under recorded conditions",
+              "Does not establish": "Independent reproduction; a missing engine fingerprint remains a limitation"
+            },
+            {
+              "Evidence": "C · Independent reproduction",
+              "Establishes": "A separately constructed experiment reproduces the scientific result",
+              "Current claim": "Not established by the saved local replay receipt"
+            },
+            {
+              "Evidence": "D · Prospective validation",
+              "Establishes": "Frozen rules are evaluated on future observations unavailable during development",
+              "Current claim": "Not established by these retrospective artifacts"
+            }
+          ],
+          "source": "Final manuscript validation discussion; research_validation_data.py · evidence contract"
+        },
+        {
+          "id": "FR-RV-PROTOCOL",
+          "title": "Inference and leakage safeguards",
+          "rows": [
+            {
+              "Item": "Bootstrap",
+              "Protocol": "Paired disjoint-origin blocks; 5,000 draws; block length 2 primary and 4 sensitivity"
+            },
+            {
+              "Item": "Multiplicity",
+              "Protocol": "Holm adjustment within the full estimable primary block-2 family; V3 and R19 separate"
+            },
+            {
+              "Item": "Interval interpretation",
+              "Protocol": "Pointwise 95% intervals are not simultaneous family coverage"
+            },
+            {
+              "Item": "Replication threshold",
+              "Protocol": "At least 12 disjoint origins and at least 6 blocks before interval estimation"
+            },
+            {
+              "Item": "Unavailable inference",
+              "Protocol": "Insufficient temporal replication and unestimable forecast pairs are distinct from non-significance"
+            },
+            {
+              "Item": "Leakage prevention",
+              "Protocol": "Past-only features; development targets end before outer evaluation; selection rules frozen before outer scoring"
+            },
+            {
+              "Item": "Rolling evaluation",
+              "Protocol": "Later origins may use actuals observed since earlier origins; this is not leakage if available at the new origin"
+            }
+          ],
+          "source": "research_validation_data.py · _validated_inference; final manuscript notebook §§2–3, 4.3, 6"
+        }
+      ],
+      "interpretation": "Negative paired WAPE difference favors the named method only under the saved method-minus-comparator convention. Statistical significance requires an estimable interval and the correct adjusted primary-family p-value.",
+      "limitations": "Research limitations: retrospective inspection, limited temporal replication at long horizons, dependent forecast windows, pointwise intervals, source-specific publication restrictions, and incomplete independent/prospective validation. Matching local artifacts alone does not resolve these limitations.",
+      "withheld": [
+        "tables/v3_inference.csv · V3 method-minus-comparator effects, pointwise intervals and p_holm",
+        "tables/r19_inference.csv · separate R19 effects, intervals and p_holm_primary",
+        "validation_evidence.json · exact notebook, matched-case and local-replay counts"
+      ],
+      "sources": [
+        "Final manuscript notebook · §4.3 Figure 7 and §6 R19",
+        "research_validation_data.py · family, interval and coverage checks",
+        "validation_evidence.json · private curated replay receipt"
+      ]
+    }
+  },
+  "exhibits": [
+    {
+      "asset_id": "FR-OV-QUESTIONS",
+      "source_artifact": "Final notebook manuscript §§2–6; research_overview_data.py",
+      "dataset": [
+        "M5",
+        "Favorita"
+      ],
+      "model_configuration": "Protocol description only; no performance output",
+      "forecast_horizon": [
+        1,
+        4,
+        12,
+        26,
+        52
+      ],
+      "evaluation_period": "Retrospective rolling-origin design; exact target windows not distributed",
+      "test_cohort": "Eligibility and matched-case rules described; numerical cohort counts withheld",
+      "metric": "Methodological definition only; no empirical measurement",
+      "verification_status": "Reviewed against original pinned loader contracts and final notebook manuscript",
+      "publication_status": "cleared_authored_methodology",
+      "page": "Research Overview",
+      "type": "methodology_table"
+    },
+    {
+      "asset_id": "FR-OV-MODELS",
+      "source_artifact": "model_strategies_data.py · PROTOCOL_METHODS; final notebook manuscript §§3, 4, 6",
+      "dataset": [
+        "M5",
+        "Favorita"
+      ],
+      "model_configuration": "Protocol description only; no performance output",
+      "forecast_horizon": [
+        1,
+        4,
+        12,
+        26,
+        52
+      ],
+      "evaluation_period": "Retrospective rolling-origin design; exact target windows not distributed",
+      "test_cohort": "Eligibility and matched-case rules described; numerical cohort counts withheld",
+      "metric": "Methodological definition only; no empirical measurement",
+      "verification_status": "Reviewed against original pinned loader contracts and final notebook manuscript",
+      "publication_status": "cleared_authored_methodology",
+      "page": "Research Overview",
+      "type": "methodology_table"
+    },
+    {
+      "asset_id": "FR-RESEARCH-OVERVIEW-FLOW",
+      "source_artifact": "Final manuscript notebook · §§2–6; research_overview_sources.json · pinned artifact registry; docs/FINAL_RESEARCH_DATA_MANIFEST.md · distribution register",
+      "dataset": [
+        "M5",
+        "Favorita"
+      ],
+      "model_configuration": "Authored workflow schematic",
+      "forecast_horizon": [
+        1,
+        4,
+        12,
+        26,
+        52
+      ],
+      "evaluation_period": "Retrospective design; schematic has no dated observations",
+      "test_cohort": "Protocol-level diagram; no measured sample",
+      "metric": "None — workflow diagram",
+      "verification_status": "Reviewed against original research contracts",
+      "publication_status": "cleared_authored_methodology",
+      "page": "Research Overview",
+      "type": "workflow_diagram"
+    },
+    {
+      "asset_id": "FR-RESEARCH-OVERVIEW-WITHHELD",
+      "source_artifact": "Final manuscript notebook · §§2–6; research_overview_sources.json · pinned artifact registry; docs/FINAL_RESEARCH_DATA_MANIFEST.md · distribution register",
+      "dataset": [
+        "M5",
+        "Favorita"
+      ],
+      "model_configuration": "Exact pending artifact references",
+      "forecast_horizon": [
+        1,
+        4,
+        12,
+        26,
+        52
+      ],
+      "evaluation_period": "Retrospective design; schematic has no dated observations",
+      "test_cohort": "Protocol-level diagram; no measured sample",
+      "metric": "None — withheld result identifiers",
+      "verification_status": "Reviewed against original research contracts",
+      "publication_status": "cleared_authored_methodology",
+      "page": "Research Overview",
+      "type": "publication_register"
+    },
+    {
+      "asset_id": "FR-HZ-METRICS",
+      "source_artifact": "forecast_horizons_data.py · SCOPE, METRICS, COUNTS and prepare_forecast_horizons",
+      "dataset": [
+        "M5",
+        "Favorita"
+      ],
+      "model_configuration": "Protocol description only; no performance output",
+      "forecast_horizon": [
+        1,
+        4,
+        12,
+        26,
+        52
+      ],
+      "evaluation_period": "Retrospective rolling-origin design; exact target windows not distributed",
+      "test_cohort": "Eligibility and matched-case rules described; numerical cohort counts withheld",
+      "metric": "Methodological definition only; no empirical measurement",
+      "verification_status": "Reviewed against original pinned loader contracts and final notebook manuscript",
+      "publication_status": "cleared_authored_methodology",
+      "page": "Forecast Horizons",
+      "type": "methodology_table"
+    },
+    {
+      "asset_id": "FR-HZ-SELECTION",
+      "source_artifact": "forecast_horizons_data.py; research_overview_data.py · HORIZONS, METHODS",
+      "dataset": [
+        "M5",
+        "Favorita"
+      ],
+      "model_configuration": "Protocol description only; no performance output",
+      "forecast_horizon": [
+        1,
+        4,
+        12,
+        26,
+        52
+      ],
+      "evaluation_period": "Retrospective rolling-origin design; exact target windows not distributed",
+      "test_cohort": "Eligibility and matched-case rules described; numerical cohort counts withheld",
+      "metric": "Methodological definition only; no empirical measurement",
+      "verification_status": "Reviewed against original pinned loader contracts and final notebook manuscript",
+      "publication_status": "cleared_authored_methodology",
+      "page": "Forecast Horizons",
+      "type": "methodology_table"
+    },
+    {
+      "asset_id": "FR-FORECAST-HORIZONS-FLOW",
+      "source_artifact": "Final manuscript notebook · §§2, 4.1 and 4.3; forecast_horizons_data.py · matched coverage validation; docs/FORECAST_HORIZONS.md · publication gate",
+      "dataset": [
+        "M5",
+        "Favorita"
+      ],
+      "model_configuration": "Authored workflow schematic",
+      "forecast_horizon": [
+        1,
+        4,
+        12,
+        26,
+        52
+      ],
+      "evaluation_period": "Retrospective design; schematic has no dated observations",
+      "test_cohort": "Protocol-level diagram; no measured sample",
+      "metric": "None — workflow diagram",
+      "verification_status": "Reviewed against original research contracts",
+      "publication_status": "cleared_authored_methodology",
+      "page": "Forecast Horizons",
+      "type": "workflow_diagram"
+    },
+    {
+      "asset_id": "FR-FORECAST-HORIZONS-WITHHELD",
+      "source_artifact": "Final manuscript notebook · §§2, 4.1 and 4.3; forecast_horizons_data.py · matched coverage validation; docs/FORECAST_HORIZONS.md · publication gate",
+      "dataset": [
+        "M5",
+        "Favorita"
+      ],
+      "model_configuration": "Exact pending artifact references",
+      "forecast_horizon": [
+        1,
+        4,
+        12,
+        26,
+        52
+      ],
+      "evaluation_period": "Retrospective design; schematic has no dated observations",
+      "test_cohort": "Protocol-level diagram; no measured sample",
+      "metric": "None — withheld result identifiers",
+      "verification_status": "Reviewed against original research contracts",
+      "publication_status": "cleared_authored_methodology",
+      "page": "Forecast Horizons",
+      "type": "publication_register"
+    },
+    {
+      "asset_id": "FR-NS-COMPONENTS",
+      "source_artifact": "research_overview_data.py · COMPONENTS; final manuscript notebook §3",
+      "dataset": [
+        "M5",
+        "Favorita"
+      ],
+      "model_configuration": "Protocol description only; no performance output",
+      "forecast_horizon": [
+        1,
+        4,
+        12,
+        26,
+        52
+      ],
+      "evaluation_period": "Retrospective rolling-origin design; exact target windows not distributed",
+      "test_cohort": "Eligibility and matched-case rules described; numerical cohort counts withheld",
+      "metric": "Methodological definition only; no empirical measurement",
+      "verification_status": "Reviewed against original pinned loader contracts and final notebook manuscript",
+      "publication_status": "cleared_authored_methodology",
+      "page": "Numerical Stability",
+      "type": "methodology_table"
+    },
+    {
+      "asset_id": "FR-NS-CHECKS",
+      "source_artifact": "numerical_stability_data.py · _ablation_scores and _matched_correction",
+      "dataset": [
+        "M5",
+        "Favorita"
+      ],
+      "model_configuration": "Protocol description only; no performance output",
+      "forecast_horizon": [
+        1,
+        4,
+        12,
+        26,
+        52
+      ],
+      "evaluation_period": "Retrospective rolling-origin design; exact target windows not distributed",
+      "test_cohort": "Eligibility and matched-case rules described; numerical cohort counts withheld",
+      "metric": "Methodological definition only; no empirical measurement",
+      "verification_status": "Reviewed against original pinned loader contracts and final notebook manuscript",
+      "publication_status": "cleared_authored_methodology",
+      "page": "Numerical Stability",
+      "type": "methodology_table"
+    },
+    {
+      "asset_id": "FR-NUMERICAL-STABILITY-FLOW",
+      "source_artifact": "Final manuscript notebook · §4.1 Table 1 / Figures 3–4; numerical_stability_data.py · saved correction and ablation checks; research_overview_sources.json · matched, ablations pins",
+      "dataset": [
+        "M5",
+        "Favorita"
+      ],
+      "model_configuration": "Authored workflow schematic",
+      "forecast_horizon": [
+        1,
+        4,
+        12,
+        26,
+        52
+      ],
+      "evaluation_period": "Retrospective design; schematic has no dated observations",
+      "test_cohort": "Protocol-level diagram; no measured sample",
+      "metric": "None — workflow diagram",
+      "verification_status": "Reviewed against original research contracts",
+      "publication_status": "cleared_authored_methodology",
+      "page": "Numerical Stability",
+      "type": "workflow_diagram"
+    },
+    {
+      "asset_id": "FR-NUMERICAL-STABILITY-WITHHELD",
+      "source_artifact": "Final manuscript notebook · §4.1 Table 1 / Figures 3–4; numerical_stability_data.py · saved correction and ablation checks; research_overview_sources.json · matched, ablations pins",
+      "dataset": [
+        "M5",
+        "Favorita"
+      ],
+      "model_configuration": "Exact pending artifact references",
+      "forecast_horizon": [
+        1,
+        4,
+        12,
+        26,
+        52
+      ],
+      "evaluation_period": "Retrospective design; schematic has no dated observations",
+      "test_cohort": "Protocol-level diagram; no measured sample",
+      "metric": "None — withheld result identifiers",
+      "verification_status": "Reviewed against original research contracts",
+      "publication_status": "cleared_authored_methodology",
+      "page": "Numerical Stability",
+      "type": "publication_register"
+    },
+    {
+      "asset_id": "FR-MS-FAMILIES",
+      "source_artifact": "Final manuscript notebook §§3, 4.2, 6; model_strategies_data.py",
+      "dataset": [
+        "M5",
+        "Favorita"
+      ],
+      "model_configuration": "Protocol description only; no performance output",
+      "forecast_horizon": [
+        1,
+        4,
+        12,
+        26,
+        52
+      ],
+      "evaluation_period": "Retrospective rolling-origin design; exact target windows not distributed",
+      "test_cohort": "Eligibility and matched-case rules described; numerical cohort counts withheld",
+      "metric": "Methodological definition only; no empirical measurement",
+      "verification_status": "Reviewed against original pinned loader contracts and final notebook manuscript",
+      "publication_status": "cleared_authored_methodology",
+      "page": "Model Strategies",
+      "type": "methodology_table"
+    },
+    {
+      "asset_id": "FR-MS-PROTOCOL",
+      "source_artifact": "model_strategies_data.py · PROTOCOL_METHODS, _v3_scores and _r16_scores",
+      "dataset": [
+        "M5",
+        "Favorita"
+      ],
+      "model_configuration": "Protocol description only; no performance output",
+      "forecast_horizon": [
+        1,
+        4,
+        12,
+        26,
+        52
+      ],
+      "evaluation_period": "Retrospective rolling-origin design; exact target windows not distributed",
+      "test_cohort": "Eligibility and matched-case rules described; numerical cohort counts withheld",
+      "metric": "Methodological definition only; no empirical measurement",
+      "verification_status": "Reviewed against original pinned loader contracts and final notebook manuscript",
+      "publication_status": "cleared_authored_methodology",
+      "page": "Model Strategies",
+      "type": "methodology_table"
+    },
+    {
+      "asset_id": "FR-MODEL-STRATEGIES-FLOW",
+      "source_artifact": "Final manuscript notebook · §4.2 Table 2 / Figure 6 and §6 Figure 8; model_strategies_data.py · separate V3/R16 contracts; research_overview_sources.json · strategies, meta_scores and meta_coverage pins",
+      "dataset": [
+        "M5",
+        "Favorita"
+      ],
+      "model_configuration": "Authored workflow schematic",
+      "forecast_horizon": [
+        1,
+        4,
+        12,
+        26,
+        52
+      ],
+      "evaluation_period": "Retrospective design; schematic has no dated observations",
+      "test_cohort": "Protocol-level diagram; no measured sample",
+      "metric": "None — workflow diagram",
+      "verification_status": "Reviewed against original research contracts",
+      "publication_status": "cleared_authored_methodology",
+      "page": "Model Strategies",
+      "type": "workflow_diagram"
+    },
+    {
+      "asset_id": "FR-MODEL-STRATEGIES-WITHHELD",
+      "source_artifact": "Final manuscript notebook · §4.2 Table 2 / Figure 6 and §6 Figure 8; model_strategies_data.py · separate V3/R16 contracts; research_overview_sources.json · strategies, meta_scores and meta_coverage pins",
+      "dataset": [
+        "M5",
+        "Favorita"
+      ],
+      "model_configuration": "Exact pending artifact references",
+      "forecast_horizon": [
+        1,
+        4,
+        12,
+        26,
+        52
+      ],
+      "evaluation_period": "Retrospective design; schematic has no dated observations",
+      "test_cohort": "Protocol-level diagram; no measured sample",
+      "metric": "None — withheld result identifiers",
+      "verification_status": "Reviewed against original research contracts",
+      "publication_status": "cleared_authored_methodology",
+      "page": "Model Strategies",
+      "type": "publication_register"
+    },
+    {
+      "asset_id": "FR-RV-EVIDENCE",
+      "source_artifact": "Final manuscript validation discussion; research_validation_data.py · evidence contract",
+      "dataset": [
+        "M5",
+        "Favorita"
+      ],
+      "model_configuration": "Protocol description only; no performance output",
+      "forecast_horizon": [
+        1,
+        4,
+        12,
+        26,
+        52
+      ],
+      "evaluation_period": "Retrospective rolling-origin design; exact target windows not distributed",
+      "test_cohort": "Eligibility and matched-case rules described; numerical cohort counts withheld",
+      "metric": "Methodological definition only; no empirical measurement",
+      "verification_status": "Reviewed against original pinned loader contracts and final notebook manuscript",
+      "publication_status": "cleared_authored_methodology",
+      "page": "Research Validation",
+      "type": "methodology_table"
+    },
+    {
+      "asset_id": "FR-RV-PROTOCOL",
+      "source_artifact": "research_validation_data.py · _validated_inference; final manuscript notebook §§2–3, 4.3, 6",
+      "dataset": [
+        "M5",
+        "Favorita"
+      ],
+      "model_configuration": "Protocol description only; no performance output",
+      "forecast_horizon": [
+        1,
+        4,
+        12,
+        26,
+        52
+      ],
+      "evaluation_period": "Retrospective rolling-origin design; exact target windows not distributed",
+      "test_cohort": "Eligibility and matched-case rules described; numerical cohort counts withheld",
+      "metric": "Methodological definition only; no empirical measurement",
+      "verification_status": "Reviewed against original pinned loader contracts and final notebook manuscript",
+      "publication_status": "cleared_authored_methodology",
+      "page": "Research Validation",
+      "type": "methodology_table"
+    },
+    {
+      "asset_id": "FR-RESEARCH-VALIDATION-FLOW",
+      "source_artifact": "Final manuscript notebook · §4.3 Figure 7 and §6 R19; research_validation_data.py · family, interval and coverage checks; validation_evidence.json · private curated replay receipt",
+      "dataset": [
+        "M5",
+        "Favorita"
+      ],
+      "model_configuration": "Authored workflow schematic",
+      "forecast_horizon": [
+        1,
+        4,
+        12,
+        26,
+        52
+      ],
+      "evaluation_period": "Retrospective design; schematic has no dated observations",
+      "test_cohort": "Protocol-level diagram; no measured sample",
+      "metric": "None — workflow diagram",
+      "verification_status": "Reviewed against original research contracts",
+      "publication_status": "cleared_authored_methodology",
+      "page": "Research Validation",
+      "type": "workflow_diagram"
+    },
+    {
+      "asset_id": "FR-RESEARCH-VALIDATION-WITHHELD",
+      "source_artifact": "Final manuscript notebook · §4.3 Figure 7 and §6 R19; research_validation_data.py · family, interval and coverage checks; validation_evidence.json · private curated replay receipt",
+      "dataset": [
+        "M5",
+        "Favorita"
+      ],
+      "model_configuration": "Exact pending artifact references",
+      "forecast_horizon": [
+        1,
+        4,
+        12,
+        26,
+        52
+      ],
+      "evaluation_period": "Retrospective design; schematic has no dated observations",
+      "test_cohort": "Protocol-level diagram; no measured sample",
+      "metric": "None — withheld result identifiers",
+      "verification_status": "Reviewed against original research contracts",
+      "publication_status": "cleared_authored_methodology",
+      "page": "Research Validation",
+      "type": "publication_register"
+    }
+  ]
+}
