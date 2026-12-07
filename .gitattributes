@@ -2,13 +2,4 @@
 /docs/cfs_area_coverage_package.json text eol=lf
 /docs/analytical_runtime_pins.json text eol=lf
 /docs/evidence_scope_pins.json text eol=lf
-/public_reporting/*.json -text whitespace=cr-at-eol
-
-*.py text eol=lf
-*.md text eol=lf
-*.toml text eol=lf
-*.yaml text eol=lf
-/schemas/*.json text eol=lf
-/tests/fixtures/*.json text eol=lf
-/.gitattributes text eol=lf
-/requirements.txt text eol=lf
+/public_reporting/*.json -text
