@@ -1,4 +1,4 @@
-"""Prepare a build context with the release allowlist and the Linux smoke test."""
+"""Prepare a public-report build context and the Linux verification script."""
 import argparse
 from pathlib import Path
 import shutil
@@ -20,7 +20,7 @@ def main():
     for name in ("Dockerfile", "linux-constraints.txt"):
         shutil.copyfile(DEPLOYMENT / name, root / name)
     shutil.copyfile(DEPLOYMENT / "linux_smoke.py", root / "app" / "linux_smoke.py")
-    print(f"Prepared {count} runtime files and the Linux smoke test. No study data.")
+    print(f"Prepared {count} public runtime files and the Linux smoke test. No raw study inputs or private exports.")
 
 
 if __name__ == "__main__":

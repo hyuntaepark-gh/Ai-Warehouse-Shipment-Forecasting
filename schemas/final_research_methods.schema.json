@@ -1,0 +1,1052 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:warehouse-iq:final_research_methods:v1",
+  "title": "final research methods public artifact version 1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "publication_status": {
+      "type": "string",
+      "maxLength": 20000,
+      "const": "cleared_authored_methodology"
+    },
+    "authorization_basis": {
+      "type": "string",
+      "maxLength": 20000
+    },
+    "datasets": {
+      "type": "object",
+      "properties": {
+        "M5": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "Favorita": {
+          "type": "string",
+          "maxLength": 20000
+        }
+      },
+      "required": [
+        "M5",
+        "Favorita"
+      ],
+      "additionalProperties": false,
+      "minProperties": 2,
+      "maxProperties": 2
+    },
+    "pages": {
+      "type": "object",
+      "properties": {
+        "Research Overview": {
+          "type": "object",
+          "properties": {
+            "kicker": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "objective": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "context": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "cards": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "maxItems": 1000
+              },
+              "maxItems": 1000
+            },
+            "flow": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "maxItems": 1000
+              },
+              "maxItems": 1000
+            },
+            "tables": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 20000
+                      },
+                      "title": {
+                        "type": "string",
+                        "maxLength": 20000
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "Question": {
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "Design": {
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "Boundary": {
+                              "type": "string",
+                              "maxLength": 20000
+                            }
+                          },
+                          "required": [
+                            "Question",
+                            "Design",
+                            "Boundary"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "maxItems": 1000
+                      },
+                      "source": {
+                        "type": "string",
+                        "maxLength": 20000
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "rows",
+                      "source"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 20000
+                      },
+                      "title": {
+                        "type": "string",
+                        "maxLength": 20000
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "Family": {
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "Role": {
+                              "type": "string",
+                              "maxLength": 20000
+                            }
+                          },
+                          "required": [
+                            "Family",
+                            "Role"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "maxItems": 1000
+                      },
+                      "source": {
+                        "type": "string",
+                        "maxLength": 20000
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "rows",
+                      "source"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "maxItems": 1000
+            },
+            "interpretation": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "limitations": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "withheld": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "maxItems": 1000
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "maxItems": 1000
+            }
+          },
+          "required": [
+            "kicker",
+            "objective",
+            "context",
+            "cards",
+            "flow",
+            "tables",
+            "interpretation",
+            "limitations",
+            "withheld",
+            "sources"
+          ],
+          "additionalProperties": false
+        },
+        "Forecast Horizons": {
+          "type": "object",
+          "properties": {
+            "kicker": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "objective": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "context": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "cards": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "maxItems": 1000
+              },
+              "maxItems": 1000
+            },
+            "flow": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "maxItems": 1000
+              },
+              "maxItems": 1000
+            },
+            "tables": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 20000
+                      },
+                      "title": {
+                        "type": "string",
+                        "maxLength": 20000
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "Field": {
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "Meaning": {
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "Comparison rule": {
+                              "type": "string",
+                              "maxLength": 20000
+                            }
+                          },
+                          "required": [
+                            "Field",
+                            "Meaning",
+                            "Comparison rule"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "maxItems": 1000
+                      },
+                      "source": {
+                        "type": "string",
+                        "maxLength": 20000
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "rows",
+                      "source"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 20000
+                      },
+                      "title": {
+                        "type": "string",
+                        "maxLength": 20000
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "maxItems": 1000
+                      },
+                      "source": {
+                        "type": "string",
+                        "maxLength": 20000
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "rows",
+                      "source"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "maxItems": 1000
+            },
+            "interpretation": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "limitations": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "withheld": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "maxItems": 1000
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "maxItems": 1000
+            }
+          },
+          "required": [
+            "kicker",
+            "objective",
+            "context",
+            "cards",
+            "flow",
+            "tables",
+            "interpretation",
+            "limitations",
+            "withheld",
+            "sources"
+          ],
+          "additionalProperties": false
+        },
+        "Numerical Stability": {
+          "type": "object",
+          "properties": {
+            "kicker": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "objective": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "context": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "cards": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "maxItems": 1000
+              },
+              "maxItems": 1000
+            },
+            "flow": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "maxItems": 1000
+              },
+              "maxItems": 1000
+            },
+            "tables": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 20000
+                      },
+                      "title": {
+                        "type": "string",
+                        "maxLength": 20000
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "Configuration": {
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "Meaning": {
+                              "type": "string",
+                              "maxLength": 20000
+                            }
+                          },
+                          "required": [
+                            "Configuration",
+                            "Meaning"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "maxItems": 1000
+                      },
+                      "source": {
+                        "type": "string",
+                        "maxLength": 20000
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "rows",
+                      "source"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 20000
+                      },
+                      "title": {
+                        "type": "string",
+                        "maxLength": 20000
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "Check": {
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "Required evidence": {
+                              "type": "string",
+                              "maxLength": 20000
+                            }
+                          },
+                          "required": [
+                            "Check",
+                            "Required evidence"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "maxItems": 1000
+                      },
+                      "source": {
+                        "type": "string",
+                        "maxLength": 20000
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "rows",
+                      "source"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "maxItems": 1000
+            },
+            "interpretation": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "limitations": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "withheld": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "maxItems": 1000
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "maxItems": 1000
+            }
+          },
+          "required": [
+            "kicker",
+            "objective",
+            "context",
+            "cards",
+            "flow",
+            "tables",
+            "interpretation",
+            "limitations",
+            "withheld",
+            "sources"
+          ],
+          "additionalProperties": false
+        },
+        "Model Strategies": {
+          "type": "object",
+          "properties": {
+            "kicker": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "objective": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "context": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "cards": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "maxItems": 1000
+              },
+              "maxItems": 1000
+            },
+            "flow": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "maxItems": 1000
+              },
+              "maxItems": 1000
+            },
+            "tables": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 20000
+                      },
+                      "title": {
+                        "type": "string",
+                        "maxLength": 20000
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "Strategy": {
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "Rule": {
+                              "type": "string",
+                              "maxLength": 20000
+                            }
+                          },
+                          "required": [
+                            "Strategy",
+                            "Rule"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "maxItems": 1000
+                      },
+                      "source": {
+                        "type": "string",
+                        "maxLength": 20000
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "rows",
+                      "source"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 20000
+                      },
+                      "title": {
+                        "type": "string",
+                        "maxLength": 20000
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "maxItems": 1000
+                      },
+                      "source": {
+                        "type": "string",
+                        "maxLength": 20000
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "rows",
+                      "source"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "maxItems": 1000
+            },
+            "interpretation": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "limitations": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "withheld": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "maxItems": 1000
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "maxItems": 1000
+            }
+          },
+          "required": [
+            "kicker",
+            "objective",
+            "context",
+            "cards",
+            "flow",
+            "tables",
+            "interpretation",
+            "limitations",
+            "withheld",
+            "sources"
+          ],
+          "additionalProperties": false
+        },
+        "Research Validation": {
+          "type": "object",
+          "properties": {
+            "kicker": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "objective": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "context": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "cards": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "maxItems": 1000
+              },
+              "maxItems": 1000
+            },
+            "flow": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "maxItems": 1000
+              },
+              "maxItems": 1000
+            },
+            "tables": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 20000
+                      },
+                      "title": {
+                        "type": "string",
+                        "maxLength": 20000
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "Evidence": {
+                                  "type": "string",
+                                  "maxLength": 20000
+                                },
+                                "Establishes": {
+                                  "type": "string",
+                                  "maxLength": 20000
+                                },
+                                "Does not establish": {
+                                  "type": "string",
+                                  "maxLength": 20000
+                                }
+                              },
+                              "required": [
+                                "Evidence",
+                                "Establishes",
+                                "Does not establish"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "Evidence": {
+                                  "type": "string",
+                                  "maxLength": 20000
+                                },
+                                "Establishes": {
+                                  "type": "string",
+                                  "maxLength": 20000
+                                },
+                                "Current claim": {
+                                  "type": "string",
+                                  "maxLength": 20000
+                                }
+                              },
+                              "required": [
+                                "Evidence",
+                                "Establishes",
+                                "Current claim"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "maxItems": 1000
+                      },
+                      "source": {
+                        "type": "string",
+                        "maxLength": 20000
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "rows",
+                      "source"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 20000
+                      },
+                      "title": {
+                        "type": "string",
+                        "maxLength": 20000
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "Item": {
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "Protocol": {
+                              "type": "string",
+                              "maxLength": 20000
+                            }
+                          },
+                          "required": [
+                            "Item",
+                            "Protocol"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "maxItems": 1000
+                      },
+                      "source": {
+                        "type": "string",
+                        "maxLength": 20000
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "rows",
+                      "source"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "maxItems": 1000
+            },
+            "interpretation": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "limitations": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "withheld": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "maxItems": 1000
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "maxItems": 1000
+            }
+          },
+          "required": [
+            "kicker",
+            "objective",
+            "context",
+            "cards",
+            "flow",
+            "tables",
+            "interpretation",
+            "limitations",
+            "withheld",
+            "sources"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "Research Overview",
+        "Forecast Horizons",
+        "Numerical Stability",
+        "Model Strategies",
+        "Research Validation"
+      ],
+      "additionalProperties": false,
+      "minProperties": 5,
+      "maxProperties": 5
+    },
+    "exhibits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "source_artifact": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "dataset": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "maxItems": 1000
+          },
+          "model_configuration": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "forecast_horizon": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 1000
+          },
+          "evaluation_period": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "test_cohort": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "metric": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "verification_status": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "publication_status": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "page": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "type": {
+            "type": "string",
+            "maxLength": 20000
+          }
+        },
+        "required": [
+          "asset_id",
+          "source_artifact",
+          "dataset",
+          "model_configuration",
+          "forecast_horizon",
+          "evaluation_period",
+          "test_cohort",
+          "metric",
+          "verification_status",
+          "publication_status",
+          "page",
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 1000
+    }
+  },
+  "required": [
+    "schema_version",
+    "publication_status",
+    "authorization_basis",
+    "datasets",
+    "pages",
+    "exhibits"
+  ],
+  "additionalProperties": false
+}

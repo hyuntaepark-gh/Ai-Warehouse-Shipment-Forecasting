@@ -1,0 +1,13 @@
+# Public disclosure boundaries
+
+The three payloads in `public_reporting/` have the existing authored summary/methodology scope recorded in their unchanged manifest. The enhancement adds presentation, validation and arithmetic derived from those permitted aggregates. It creates no rights to distribute other study artifacts and no approval for a remote release.
+
+Production contains approved scalar summaries, aggregate error statistics, population facts, source locators and authored method diagrams. It excludes raw records, dated demand/forecast/interval arrays, private notebooks, original CSV exports or figures, SHAP magnitudes, unapproved advanced scores and inference outputs. Advanced method-page selectors and collapsed panels do not load or conceal restricted empirical data. Chart tooltips use the same approved aggregates as the visible charts. No download buttons or static-file serving are enabled; Plotly image-export controls are removed.
+
+CFS Area coverage is a separate optional display-only exhibit. The existing gate requires approved bytes, release checks, service identity, public mode and an exact deployed commit. No decision, secret or data envelope is created by this enhancement. Its package specification is unchanged. Invalid or absent approval leaves the exhibit inactive; it does not block ordinary public research summaries.
+
+The 25-file runtime allowlist excludes legacy analytical readers/renderers, private output directories, tests and audit documents. Source is retained for provenance. Reachable repository history contains 86 CSV paths; current staging cannot remove prior distribution. Owner review is needed to determine the contents, rights and any historical remediation. No history rewrite, remote visibility change or deletion was performed. Existing GitHub descriptive wording also needs owner review where it implies measured operational gains; the research does not establish realized savings.
+
+Only safe verification codes and public asset names enter anticipated-error logs. Production suppresses detailed exception displays and usage telemetry. The source scan checks common credential/path/email patterns but cannot guarantee that arbitrary secrets or historical disclosures are absent. The audit's dependency advisory result is time- and version-specific, not a security certification.
+
+For any additional exhibit, review the exact source, permitted channels, attribution, asset bytes, experiment scope and deployed commit before integrating it. Local inspection does not imply permission to publish. Previous private-derived publication-review registries remain outside this Git change and deployment package.

@@ -1,8 +1,8 @@
 [theme]
-primaryColor = "#087f8c"
-backgroundColor = "#f5f7fb"
+primaryColor = "#167d8d"
+backgroundColor = "#f4f6fa"
 secondaryBackgroundColor = "#ffffff"
-textColor = "#172b4d"
+textColor = "#20334f"
 font = "sans serif"
 
 [server]
@@ -10,3 +10,10 @@ address = "127.0.0.1"
 port = 8507
 headless = true
 enableStaticServing = false
+
+[client]
+showErrorDetails = "none"
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

@@ -15,7 +15,7 @@ class AnalyticsGateTests(unittest.TestCase):
     def test_all_original_routes_have_independent_file_contracts(self):
         contract = json.loads(analytics_access._MANIFEST.read_bytes())
         self.assertEqual(set(PAGES), set(ROUTES))
-        self.assertEqual(set(contract), set(LABELS.values()))
+        self.assertEqual(set(contract), set("Overview" if label == "Capstone Overview" else label for label in LABELS.values()))
         self.assertEqual(len({v["profile"] for v in contract.values()}), 13)
         self.assertNotIn("foundation_summaries/m5_weekly.csv", contract["Data Foundation"]["files"])
 
