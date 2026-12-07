@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 
 import streamlit as st
+from release_policy import public_data_blocked
 
 
 @dataclass(frozen=True)
@@ -26,7 +27,7 @@ RESEARCH_DESTINATIONS = (
     Destination(RESEARCH_VALIDATION, "Research Validation", "fact_check", "FINAL RESEARCH"),
 )
 WAREHOUSE_DESTINATIONS = (
-    Destination("Executive Overview", "Overview", "dashboard", "WORKSPACE"),
+    Destination("Executive Overview", "Capstone Overview", "dashboard", "WORKSPACE"),
     Destination("Historical Demand", "Demand Trends", "show_chart", "ANALYTICS"),
     Destination("Warehouse Analytics", "Warehouse Explorer", "warehouse", "ANALYTICS"),
     Destination("Model Comparison", "Model Performance", "bar_chart", "ANALYTICS"),
@@ -45,16 +46,16 @@ LABELS = {item.route: item.label for item in DESTINATIONS}
 # Sidebar sizing uses its accessible region name; routing is entirely native.
 CSS = """<style>
 [aria-label="Sidebar"]:has(.st-key-wiq_navigation) {width:252px!important;min-width:252px!important;max-width:252px!important;background:#fbfcfe!important;}
-.st-key-wiq_navigation {padding:0 0 12px;margin-top:-24px;}
+.st-key-wiq_navigation {padding:0 0 12px;margin-top:0;}
 .st-key-wiq_brand {min-height:69px;}
 .st-key-wiq_navigation [class*="st-key-wiq_group_"] {min-height:39px;}
 .st-key-wiq_navigation {gap:4px!important;}
-.wiq-brand {display:flex;gap:11px;align-items:center;padding:0 3px 25px;}
+.wiq-brand {display:flex;gap:11px;align-items:center;padding:0 3px 16px;}
 .wiq-logo {display:grid;place-items:center;width:35px;height:39px;background:#182e4c;border-radius:10px;color:#fff;flex-shrink:0;}
 .wiq-brand strong {font-size:19px;letter-spacing:-.045em;font-weight:750;line-height:1.3;color:#182e4c;}
 .wiq-brand small {display:block;font-size:11px;color:#617087;line-height:1.6;letter-spacing:.01em;}
-.wiq-section {padding:17px 10px 7px;font-size:10px;font-weight:700;letter-spacing:.11em;color:#68768a;line-height:1.5;}
-.st-key-wiq_navigation button {width:100%;justify-content:flex-start!important;text-align:left!important;min-height:43px!important;padding:10px 12px!important;border:0!important;border-left:3px solid transparent!important;border-radius:7px!important;background:transparent!important;color:#4d5d73!important;box-shadow:none!important;transition:background .12s ease,color .12s ease;}
+.wiq-section {padding:16px 10px 7px;font-size:10px;font-weight:700;letter-spacing:.11em;color:#68768a;line-height:1.5;}
+.st-key-wiq_navigation button {width:100%;justify-content:flex-start!important;text-align:left!important;min-height:39px!important;padding:8px 12px!important;border:0!important;border-left:3px solid transparent!important;border-radius:7px!important;background:transparent!important;color:#4d5d73!important;box-shadow:none!important;transition:background .12s ease,color .12s ease;}
 .st-key-wiq_navigation button p {font-size:13px!important;font-weight:550!important;letter-spacing:-.01em;white-space:nowrap;}
 .st-key-wiq_navigation button>div {justify-content:flex-start!important;width:100%;}
 .st-key-wiq_navigation button:hover {background:#edf1f6!important;color:#192f4b!important;}
@@ -90,39 +91,35 @@ def _render_destination(item, index, current):
 
 def render_navigation():
     if st.session_state.get("navigation") not in ROUTES:
-        st.session_state["navigation"] = RESEARCH_OVERVIEW
+        st.session_state["navigation"] = WAREHOUSE_HOME
     current = st.session_state["navigation"]
     st.markdown(CSS, unsafe_allow_html=True)
     with st.sidebar, st.container(key="wiq_navigation"):
         with st.container(key="wiq_brand"):
             st.markdown('''<div class="wiq-brand"><span class="wiq-logo" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 20V8l9-5 9 5v12H3Z"/><path d="M7 20v-9h10v9M7 14h10M7 17h10"/></svg></span><div><strong>Warehouse IQ</strong><small>Demand Intelligence</small></div></div>''', unsafe_allow_html=True)
-        st.markdown('<div class="wiq-section" role="heading" aria-level="2">FINAL RESEARCH</div>', unsafe_allow_html=True)
-        if current in RESEARCH_ROUTES:
-            for index, item in enumerate(RESEARCH_DESTINATIONS):
-                _render_destination(item, index, current)
-        else:
-            last_route = st.session_state.get("last_research_route")
-            st.button("Final Research", icon=":material/science:", key="nav_research_track",
-                      type="tertiary", width="stretch", on_click=navigate,
-                      args=(last_route if last_route in RESEARCH_ROUTES else RESEARCH_OVERVIEW,))
-        st.markdown('<div class="wiq-section" role="heading" aria-level="2">ORIGINAL WAREHOUSE OPERATIONS</div>', unsafe_allow_html=True)
-        if current in RESEARCH_ROUTES:
-            last_route = st.session_state.get("last_warehouse_route")
-            st.button("Warehouse Operations", icon=":material/warehouse:", key="nav_warehouse_track",
-                      type="tertiary", width="stretch", on_click=navigate,
-                      args=(last_route if last_route in WAREHOUSE_ROUTES else WAREHOUSE_HOME,))
-            st.markdown('<div class="wiq-study">Final study · M5 and Favorita</div>', unsafe_allow_html=True)
-            st.markdown(f'<p class="wiq-current">Current page: {LABELS[current]}<br>Retrospective evaluation</p>', unsafe_allow_html=True)
-            return current
-
-        previous_group = None
-        for index, item in enumerate(WAREHOUSE_DESTINATIONS, start=len(RESEARCH_DESTINATIONS)):
-            if item.group != previous_group:
-                with st.container(key=f"wiq_group_{index}"):
-                    st.markdown(f'<div class="wiq-section" role="heading" aria-level="2">{item.group}</div>', unsafe_allow_html=True)
-                previous_group = item.group
-            _render_destination(item, index, current)
-        st.markdown('''<div class="wiq-study"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/></svg>Historical Study · 2014–2016</div>''', unsafe_allow_html=True)
-        # Native text makes the selected route explicit to assistive technology.
-        st.markdown(f'<p class="wiq-current">Current page: {LABELS[current]}<br>Archived research · No live monitoring</p>', unsafe_allow_html=True)
+        for heading,items in [
+            ("CAPSTONE / WAREHOUSE OPERATIONS",WAREHOUSE_DESTINATIONS),
+            ("ADVANCED RESEARCH",RESEARCH_DESTINATIONS),
+        ]:
+            st.markdown(f'<div class="wiq-section" role="heading" aria-level="2">{heading}</div>', unsafe_allow_html=True)
+            for item in items:
+                _render_destination(item, ROUTES.index(item.route), current)
+        st.markdown('<div class="wiq-study">Rutgers MITA Capstone · Retrospective research</div>', unsafe_allow_html=True)
+        st.markdown(f'<p class="wiq-current">Current page: {LABELS[current]}<br>Historical Study · 2014–2016<br>No live monitoring</p>', unsafe_allow_html=True)
+        # Retain the existing track-memory shortcuts as secondary conveniences.
+        # Both full route groups above remain visible for every active page.
+        # Reading options apply to the public authored reports. Preserve the
+        # original private analytical pages' disclosure/data-center structure.
+        reporting=public_data_blocked(st.get_option("server.address"))
+        options=st.expander("Reading and navigation") if reporting else st.container()
+        with options:
+            if reporting:
+                st.toggle("Full-page reading view",key="portfolio_reading_view",
+                          help="Use browser-page scrolling to read or print the complete report.")
+            research=st.session_state.get("last_research_route")
+            warehouse=st.session_state.get("last_warehouse_route")
+            st.button("Return to advanced research",key="nav_research_track",type="tertiary",
+                      on_click=navigate,args=(research if research in RESEARCH_ROUTES else RESEARCH_OVERVIEW,))
+            st.button("Return to warehouse study",key="nav_warehouse_track",type="tertiary",
+                      on_click=navigate,args=(warehouse if warehouse in WAREHOUSE_ROUTES else WAREHOUSE_HOME,))
     return current

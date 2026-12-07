@@ -1,7 +1,5 @@
 """Explore paired descriptive strategy scores from two pinned research runs."""
 
-from deployment.analytics_access import data_path, selected, download_view, table_view
-
 import json
 
 import pandas as pd
@@ -140,7 +138,7 @@ def pair_figure(study, horizon, strategy, reference):
 
 def _controls():
     with st.container(key="strategy_controls", horizontal=True, vertical_alignment="bottom", gap="xsmall"):
-        dataset = selected("dataset") or st.segmented_control("Retail dataset", DATASETS, default="M5", required=True,
+        dataset = st.segmented_control("Retail dataset", DATASETS, default="M5", required=True,
                                       key="strategy_dataset", persist_state="session")
         protocol = st.segmented_control("Evaluation protocol", tuple(PROTOCOL_METHODS), default=V3, required=True,
                                        key="strategy_protocol", persist_state="session")
@@ -157,19 +155,19 @@ def _controls():
 
 
 def _details(study):
-    registry = json.loads(data_path("research_overview_sources.json", SOURCE_REGISTRY).read_text(encoding="utf-8"))["artifacts"]
+    registry = json.loads(SOURCE_REGISTRY.read_text(encoding="utf-8"))["artifacts"]
     for key in SOURCES[study.protocol]:
         pin = registry[key]
         source_detail(f'{pin["path"]} · {pin["source_file"]} · {pin["experiment"]} · {pin["run_id"]} · {pin["section"]}')
     primary = registry["strategies" if study.protocol == V3 else "meta_scores"]
     table = study.table().assign(run_id=primary["run_id"])
     with data_section("Pooled WAPE by strategy and horizon", "Full Data Tables"):
-        table_view(table.drop(columns=["run_id", "dataset", "protocol"]), hide_index=True, width="stretch")
+        st.dataframe(table.drop(columns=["run_id", "dataset", "protocol"]), hide_index=True, width="stretch")
     if study.eligibility is not None:
         with data_section("R16 development and outer-window eligibility", "Full Data Tables"):
-            table_view(study.eligibility.reset_index(), hide_index=True, width="stretch")
+            st.dataframe(study.eligibility.reset_index(), hide_index=True, width="stretch")
     with data_section("Selected dataset and protocol", "CSV Downloads"):
-        download_view("Download strategy scores and coverage", table.to_csv(index=False),
+        st.download_button("Download strategy scores and coverage", table.to_csv(index=False),
                            file_name=f"strategy_scores_{study.dataset.lower()}_{study.protocol.lower()}.csv",
                            mime="text/csv", on_click="ignore", key="strategy_download")
         st.caption("Full source precision. Blank WAPE cells are unavailable. Local research use.")
@@ -178,7 +176,7 @@ def _details(study):
             {"Method": method, "Type": STRATEGIES[method][1], "Definition": STRATEGIES[method][2]}
             for method in study.wape.index
         ]
-        table_view(pd.DataFrame(descriptions), hide_index=True, width="stretch")
+        st.dataframe(pd.DataFrame(descriptions), hide_index=True, width="stretch")
     with data_section("Chronological evaluation and metric"):
         st.write(
             "The retail target is observed store-week sales. M5 reports unit sales. Favorita’s reported family "
@@ -242,9 +240,10 @@ def render_model_strategies():
         with st.container(key="strategy_finding"):
             st.markdown(finding(study, horizon, strategy, reference))
         annual = study.annual_disjoint
-        annual_text = (f"M5 has {annual['M5']} disjoint origins and Favorita has {annual['Favorita']}"
-                       if len(annual) == len(DATASETS) else f"{dataset} has {annual[dataset]} disjoint origins")
-        boundary(f"These are retrospective comparisons on previously inspected data. At 52 weeks, {annual_text}.")
+        boundary(
+            f"These are retrospective comparisons on previously inspected data. At 52 weeks, M5 has "
+            f"{annual['M5']} disjoint origins and Favorita has {annual['Favorita']}."
+        )
         with st.container(key="strategy_panels"):
             matrix, comparison = st.columns([1.65, 1])
             with matrix, panel("strategy_matrix", "Strategy performance"):

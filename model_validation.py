@@ -1,6 +1,4 @@
 """Validation evidence and its limits; no leaderboards, fitting or inferred intervals."""
-
-from deployment.analytics_access import table_view
 from ui_controls import choice
 from product_layout import mini_cards, insights, panel, boundary
 import calendar
@@ -76,7 +74,7 @@ def historical_panel(directory):
     st.caption("Reported errors by year, not a ranking. A different information set was available at each origin. MAE/RMSE are demand units; WAPE is an error percentage.")
     show_table("timesfm_historical_yearly_results", frame)
     with data_section("Observed calendar coverage", 'Full Data Tables'):
-        table_view(date_rows, hide_index=True, width="stretch")
+        st.dataframe(date_rows, hide_index=True, width="stretch")
     source("timesfm_historical_weekly_predictions")
 
 
@@ -261,7 +259,7 @@ def recursive_panel(directory):
     chosen = st.multiselect("Recursive validation warehouses", sorted(warehouses.Warehouse.unique()), default=sorted(warehouses.Warehouse.unique()), persist_state="session", key="bi_model_validation_recursive_validation_warehouses")
     metric = choice("Recursive validation metric", METRICS, horizontal=True, persist_state="session", key="bi_model_validation_recursive_validation_metric")
     st.caption(f"Fixed-origin recursive diagnostic · origin at end of 2015 (exact date not exported) · {pred.Week.min():%d %b %Y} – {pred.Week.max():%d %b %Y} · 12 weeks · {len(pred)} observed warehouse-weeks")
-    st.warning("Whse_J was excluded because the required 52 consecutive historical observations were unavailable before the origin. This retrospective recursive procedure is separate from rolling and aggregate year-ahead evaluations. It does not directly validate archived 2017 forecasts; complete observed warehouse-week outcomes are unavailable.")
+    st.warning("Whse_J was excluded because the required 52 consecutive historical observations were unavailable before the origin. This retrospective recursive procedure is separate from rolling and aggregate year-ahead evaluations. It does not directly validate archived 2017 forecasts; complete observed warehouse-week outcomes are unavailable (53 sparse January records exist in the raw source).")
     pooled = summary.loc[summary.Model.isin(models)]
     filtered = warehouses.loc[warehouses.Model.isin(models) & warehouses.Warehouse.isin(chosen)]
     if not models:
@@ -320,15 +318,3 @@ def render_validation():
     ])
     with data_section("Research limitations & methodology", 'Research Limitations'):
         st.caption("Research outputs only · no models trained, new forecasts generated, intervals fabricated or original capstone files modified. Source CSV downloads retain numeric precision. Missing metadata requires the original notebook and evaluation protocol.")
-
-
-def render_validation_evidence():
-    from deployment.analytics_access import selected
-
-    panels = (historical_panel, temporal_panel, external_panel, robustness_panel,
-              uncertainty_panel, diagnostics_panel, recursive_panel)
-    section = selected("reliability")
-    try:
-        panels[section](source_directory())
-    except (DataIssue, OSError, ValueError, KeyError) as exc:
-        st.warning(f"Model validation data unavailable: {exc}")

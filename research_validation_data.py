@@ -1,7 +1,5 @@
 """Validate saved inference and coverage without generating new statistics."""
 
-from deployment.analytics_access import data_path, retail_datasets, selected
-
 from dataclasses import dataclass
 import hashlib
 import json
@@ -34,7 +32,7 @@ class ValidationStudy:
     inference: pd.DataFrame
     coverage: pd.DataFrame
     evidence: dict
-    annual_meta: pd.Series | None
+    annual_meta: pd.Series
     unavailable_meta_scores: int
 
     def pairs(self):
@@ -53,7 +51,7 @@ def _validated_inference(family, frame, origin_counts):
         raise DataIssue("Unexpected comparison pairs in the saved inference family.")
     expected = {
         (dataset, horizon, method, comparator, block)
-        for dataset in retail_datasets(DATASETS) for horizon in HORIZONS for block in BLOCKS
+        for dataset in DATASETS for horizon in HORIZONS for block in BLOCKS
         for method, comparator in pairs.itertuples(index=False, name=None)
     }
     keys = ["dataset", "horizon", "method", "comparator", "block_length"]
@@ -90,8 +88,8 @@ def _validated_inference(family, frame, origin_counts):
 
 
 def _read_evidence(directory: Path) -> dict:
-    pin = json.loads(data_path("research_overview_sources.json", SOURCE_REGISTRY).read_bytes())["artifacts"]["validation_evidence"]
-    path = source_path(data_path("final_research_exports", directory), pin["path"])
+    pin = json.loads(SOURCE_REGISTRY.read_bytes())["artifacts"]["validation_evidence"]
+    path = source_path(directory, pin["path"])
     content = path.read_bytes()
     if hashlib.sha256(content).hexdigest() != pin["sha256"]:
         raise DataIssue("Evidence receipt hash mismatch. Restore the pinned local receipt.")
@@ -105,14 +103,9 @@ def load_validation_study(dataset, family, directory: Path = EXPORT_DIRECTORY):
     if dataset not in DATASETS or family not in FAMILY_PINS:
         raise DataIssue("Choose one of the two studied retailers and inference families.")
     inference_pin = FAMILY_PINS[family]
-    scoped = selected("dataset") is not None
-    names = (inference_pin, *COVERAGE_PINS) if scoped else (inference_pin, *COVERAGE_PINS, *ELIGIBILITY_PINS)
-    tables = read_pinned_research_exports(names, directory)
+    tables = read_pinned_research_exports((inference_pin, *COVERAGE_PINS, *ELIGIBILITY_PINS), directory)
     ridge = prepare_forecast_horizons(dataset, tables["scores"], tables["origins"])
     rows = _validated_inference(family, tables[inference_pin], tables["origins"])
-    if scoped:
-        return ValidationStudy(dataset, family, rows.loc[rows.dataset.eq(dataset)].copy(), ridge.coverage,
-                               {}, None, 0)
     meta = prepare_strategy_study("Favorita", R16, tables)
     return ValidationStudy(
         dataset, family, rows.loc[rows.dataset.eq(dataset)].copy(), ridge.coverage,

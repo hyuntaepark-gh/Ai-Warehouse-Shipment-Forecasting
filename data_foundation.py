@@ -1,6 +1,4 @@
 """Dataset structure and research provenance, separate from model evaluation."""
-
-from deployment.analytics_access import data_path, display_only, table_view
 from html import escape
 import pandas as pd
 import plotly.express as px
@@ -35,51 +33,27 @@ def chart(key,title,figure,frame,source):
 
 def pipeline(p):
     steps=[('01 · Raw source',f"{p['records']:,} records",'Signed order demand; repeated rows retained.'),
-        ('02 · Usable dates',f"{p['dated_records']:,} records",f"Parse dates; exclude {p['missing_dates']:,} missing dates. No interpolation."),
+        ('02 · Usable dates',f"{p['dated_records']:,} records",'Parse dates; exclude 11,239 missing dates. No interpolation.'),
         ('03 · Modeling years',f"{p['modeling_records']:,} records",'2012–2016 only; retain negatives, zeros and high demand.'),
-        ('04 · Weekly source',f"{p['weekly_source_records']:,} records",f"Use complete-week bounds; exclude {p['excluded_edge_records']:,} boundary records."),
+        ('04 · Weekly source',f"{p['weekly_source_records']:,} records",'02 Jan 2012–25 Dec 2016; exclude 1,664 boundary records.'),
         ('05 · Weekly series',f"{p['weekly_observations']:,} observations",'Sum signed demand into Sunday-ending weeks.')]
     st.markdown('''<style>.foundation-flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.foundation-step{border:1px solid #dce5ef;border-top:3px solid #087f8c;border-radius:9px;padding:14px;background:white}.foundation-step small{font-size:10px;color:#087f8c;font-weight:700}.foundation-step b{display:block;font-size:18px;color:#182e4c;margin:8px 0}.foundation-step p{font-size:12px;line-height:1.5;color:#526278;margin:0}@media(max-width:850px){.foundation-flow{grid-template-columns:1fr 1fr}}@media(max-width:500px){.foundation-flow{grid-template-columns:1fr}}</style>''',unsafe_allow_html=True)
     st.markdown('<div class="foundation-flow">'+''.join('<article class="foundation-step"><small>'+escape(a)+'</small><b>'+escape(b)+'</b><p>'+escape(c)+'</p></article>' for a,b,c in steps)+'</div>',unsafe_allow_html=True)
 
 
-def retail_panel(m, t):
-    st.subheader('M5 is a separate retail panel')
-    st.write('External validation tests transfer of the weekly forecasting framework to another dataset. Primary warehouse order demand and M5 item/store daily sales are different populations and are never combined into one score or source total here.')
-    mini_cards([('Item/store series',f"{m['series']:,}",'One row per item × store'),('M5 items',f"{m['items']:,}",'3 categories · 7 departments'),('Stores',str(m['stores']),'3 states'),('Observed sales days',f"{m['sales_days']:,}",'Wide columns d_1 … d_1941')])
-    st.caption(f"Sales: {m['sales_start']}–{m['sales_end']}. Calendar: {m['calendar_records']:,} days through {m['calendar_end']}; calendar rows beyond the last sales column are not extra observed sales.")
-    st.markdown('**Sales + calendar → daily store totals → seven-day weeks → past-only features**')
-    st.write(f"The notebook aggregates items within each store, joins d to calendar dates, retains {m['complete_weeks']} seven-day weeks, and creates lags through 52 weeks. The final 52 usable weeks form a rolling one-week-ahead test, rather than one 52-week-ahead forecast. A source-rule reconstruction gives {m['reconstructed_test_start']}–{m['reconstructed_test_end']}; these reconstructed dates do not rewrite dates missing from the original metric exports.")
-    st.caption(f"sell_prices.csv contains {m['price_records']:,} store/item/week prices (join keys: store_id, item_id, wm_yr_wk). It is supplied and checked for existence, but is not read into the displayed notebook’s M5 feature construction. Calendar event and SNAP columns are also not used by that feature pipeline. No pricing effect is inferred.")
-    f=t['m5_composition']
-    fig=px.bar(f,x='store_id',y='Series',color='cat_id',color_discrete_sequence=[TEAL,NAVY,GOLD],labels={'store_id':'M5 store','Series':'Item/store series','cat_id':'M5 category'})
-    chart('m5_structure','M5 panel composition · not primary warehouse demand',fig,f,'sales_train_evaluation.csv')
-    st.caption('The saved panel checks sales integrity and price join keys. Price currency is unverified. Empty calendar event fields usually denote no recorded named event; they are not interpreted as corrupted dates.')
-    st.button('View external validation in Forecast Reliability →',key='foundation_reliability',on_click=open_external_validation,icon=':material/verified_user:')
-
-
-def render_foundation_retail():
-    try:
-        info, tables = load_foundation(data_path("foundation_summaries", None))
-        retail_panel(info["m5"], tables)
-    except (OSError, ValueError, KeyError) as error:
-        st.warning("Data Foundation summaries unavailable: " + str(error))
-
-
 def render_foundation():
-    try: info,t=load_foundation(data_path("foundation_summaries", None))
+    try: info,t=load_foundation()
     except (OSError,ValueError,KeyError) as error:
         header('Verified dataset summaries are currently unavailable.')
         st.warning('Data Foundation summaries unavailable: '+str(error))
         return
-    p,m=info['primary'],info.get('m5')
-    header('Recorded order demand underlies this historical weekly modeling study.')
+    p,m=info['primary'],info['m5']
+    header('Over a million order-demand records support 260 modeled weeks. The source spans 2011–2017 and modeling uses 2012–2016.')
     st.caption(f"{p['records']:,} records · {p['warehouses']} warehouses · {p['products']:,} products · {p['categories']} categories")
     st.caption(f"Dated source: {p['date_start']} to {p['date_end']} · {p['dated_records']:,} usable-date records · {p['missing_dates']/p['records']:.2%} missing dates.")
     boundary(f"{p['records']:,} data rows plus the header reach Excel’s 1,048,576-row limit, suggesting possible "
              "truncation. The file is unordered and the final row is dated June 2016.")
-    names = ['Coverage','Warehouse & products','Data quality','Research pipeline']
-    tabs = st.tabs(names + (['M5 external data'] if m is not None else []))
+    tabs=st.tabs(['Coverage','Warehouse & products','Data quality','Research pipeline','M5 external data'])
     with tabs[0]:
         st.caption('Record counts use actual raw rows with usable dates. No-record dates mean no supplied records; they do not prove zero demand or lost transactions.')
         left,right=st.columns([1,1.5])
@@ -150,7 +124,7 @@ def render_foundation():
         later=t['observations_2017']
         fig=px.bar(later,x='Date',y='Records',color='Warehouse',color_discrete_sequence=[TEAL,NAVY,GOLD])
         chart('2017','Sparse January 2017 observations',fig,later,'Historical Product Demand.csv')
-        st.write('Earlier dashboard documentation said observed 2017 outcomes were unavailable. That blanket statement is incorrect for the raw CSV. The research deliberately excluded the partial 2017 year. The sparse source records cover part of January; the archived forecast spans 1 January–19 March 2017. Matching dates alone does not establish complete warehouse-week actuals. No future WAPE, MAE or RMSE has been added, and existing forecasts and model conclusions are unchanged.')
+        st.write('Earlier dashboard documentation said observed 2017 outcomes were unavailable. That blanket statement is incorrect for the raw CSV. The research deliberately excluded the partial 2017 year. These 53 rows cover 45 products, omit Whse_A, and end on 9 January; the archived forecast spans 1 January–19 March 2017. Matching dates alone does not establish complete warehouse-week actuals. No future WAPE, MAE or RMSE has been added, and existing forecasts and model conclusions are unchanged.')
     with tabs[3]:
         st.subheader('From source records to forecasting evidence')
         pipeline(p)
@@ -164,24 +138,33 @@ def render_foundation():
         for _,row in stages.iterrows():
             st.markdown('**'+row.Stage+' · '+row['Time window']+'**')
             st.caption(row.Interpretation)
-        st.success('The weekly quantities follow the source preparation rules. No model was refitted.')
+        st.success('Reconciliation: all 156 distinct archived aggregate actuals for 2014–2016 exactly match the notebook-rule raw weekly sums. Maximum absolute difference: 0. No model was refitted.')
         chart('weekly','The cleaned weekly aggregate · signed order demand',px.line(t['weekly'],x='Date',y='Order_Demand',color_discrete_sequence=[TEAL]),t['weekly'],'Historical Product Demand.csv; notebook cells 66/110')
         with data_section('Forecast preparation and evidence windows','Methodology'):
-            table_view(stages,hide_index=True,width='stretch')
+            st.dataframe(stages,hide_index=True,width='stretch')
             st.write('W-SUN uses Sunday labels and right-closed weekly bins. Filtering ends on 25 December 2016. An absent raw date is not imputed as an observed zero; weekly resampling sums the available records. “Complete-week bounds” describes chosen calendar boundaries, not independently verified source completeness.')
-    if m is not None:
-        with tabs[4]:
-            retail_panel(m, t)
-    if not display_only():
-        with data_section('Source inventory and verification','Data Sources'):
-            rows=[dict(Dataset='Primary' if n.startswith('Historical') else 'M5',File=n,Bytes=v['bytes'],SHA256=v['sha256']) for n,v in info['source_files'].items()]
-            table_view(pd.DataFrame(rows),hide_index=True,width='stretch')
-            st.caption('All four extracted CSVs match calendar.zip members byte for byte. Raw files and ZIP are not required by this deployed dashboard.')
-            st.caption('Notebook: '+info['notebook']['name']+' · SHA-256 '+info['notebook']['sha256'])
-        with data_section('Notebook-confirmed rules','Methodology'):
-            for item in info['notebook']['evidence']:
-                st.markdown('**Notebook cell '+str(item['cell_index'])+' (zero-based)**')
-                st.code(item['source'],language='python')
+    with tabs[4]:
+        st.subheader('M5 is a separate retail panel')
+        st.write('External validation tests transfer of the weekly forecasting framework to another dataset. Primary warehouse order demand and M5 item/store daily sales are different populations and are never combined into one score or source total here.')
+        mini_cards([('Item/store series',f"{m['series']:,}",'One row per item × store'),('M5 items',f"{m['items']:,}",'3 categories · 7 departments'),('Stores',str(m['stores']),'3 states'),('Observed sales days',f"{m['sales_days']:,}",'Wide columns d_1 … d_1941')])
+        st.caption(f"Sales: {m['sales_start']}–{m['sales_end']}. Calendar: {m['calendar_records']:,} days through {m['calendar_end']}; calendar rows beyond the last sales column are not extra observed sales.")
+        st.markdown('**Sales + calendar → daily store totals → seven-day weeks → past-only features**')
+        st.write(f"The notebook aggregates items within each store, joins d to calendar dates, retains {m['complete_weeks']} seven-day weeks, and creates lags through 52 weeks. The final 52 usable weeks form a rolling one-week-ahead test, rather than one 52-week-ahead forecast. A source-rule reconstruction gives {m['reconstructed_test_start']}–{m['reconstructed_test_end']}; these reconstructed dates do not rewrite dates missing from the original metric exports.")
+        st.caption(f"sell_prices.csv contains {m['price_records']:,} store/item/week prices (join keys: store_id, item_id, wm_yr_wk). It is supplied and checked for existence, but is not read into the displayed notebook’s M5 feature construction. Calendar event and SNAP columns are also not used by that feature pipeline. No pricing effect is inferred.")
+        f=t['m5_composition']
+        fig=px.bar(f,x='store_id',y='Series',color='cat_id',color_discrete_sequence=[TEAL,NAVY,GOLD],labels={'store_id':'M5 store','Series':'Item/store series','cat_id':'M5 category'})
+        chart('m5_structure','M5 panel composition · not primary warehouse demand',fig,f,'sales_train_evaluation.csv')
+        st.caption('Sales: no missing cells, negative quantities or repeated item/store keys. Prices: no missing cells or repeated join keys; values range 0.01–107.32 (currency unverified from these files). Empty calendar event fields usually denote no recorded named event; they are not interpreted as corrupted dates.')
+        st.button('View external validation in Forecast Reliability →',key='foundation_reliability',on_click=open_external_validation,icon=':material/verified_user:')
+    with data_section('Source inventory and verification','Data Sources'):
+        rows=[dict(Dataset='Primary' if n.startswith('Historical') else 'M5',File=n,Bytes=v['bytes'],SHA256=v['sha256']) for n,v in info['source_files'].items()]
+        st.dataframe(pd.DataFrame(rows),hide_index=True,width='stretch')
+        st.caption('All four extracted CSVs match calendar.zip members byte for byte. Raw files and ZIP are not required by this deployed dashboard.')
+        st.caption('Notebook: '+info['notebook']['name']+' · SHA-256 '+info['notebook']['sha256'])
+    with data_section('Notebook-confirmed rules','Methodology'):
+        for item in info['notebook']['evidence']:
+            st.markdown('**Notebook cell '+str(item['cell_index'])+' (zero-based)**')
+            st.code(item['source'],language='python')
     with data_section('Coverage, completeness and research clarification','Research Limitations'):
         st.write(CLARIFICATION)
         st.write('Excel row-limit coincidence suggests possible export truncation; no larger authoritative original or export log was supplied, so completeness and truncation remain unverified. Dates with no records may be normal non-ordering days. Duplicate-looking rows are retained. Demand is not confirmed shipment volume.')

@@ -7,8 +7,6 @@ from contextlib import contextmanager
 from html import escape
 import streamlit as st
 
-from release_policy import PUBLIC_HOLD
-
 PLOT_CONFIG = {"displaylogo": False, "responsive": True, "scrollZoom": False,
                "modeBarButtonsToRemove": ["lasso2d", "select2d", "autoScale2d"]}
 
@@ -79,9 +77,107 @@ h3{font-size:17px!important;line-height:1.35!important;margin:0!important;paddin
 @media(prefers-reduced-motion:reduce){[data-testid="stPlotlyChart"] .modebar{transition:none;}}
 </style>"""
 
+PORTFOLIO_CSS = """<style>
+:root{--portfolio-ink:#182e4c;--portfolio-teal:#087f8c;--portfolio-muted:#526278;--portfolio-line:#dce5ee;}
+:root .cap-hero{border-radius:12px;padding:32px 34px;box-shadow:none;}
+:root .cap-hero:after{display:none;}
+:root .cap-hero h1{font-size:36px!important;max-width:850px;}
+:root .cap-subtitle{font-size:17px;max-width:760px;}
+:root .cap-section{margin:36px 0 15px;padding-bottom:12px;align-items:center;}
+:root .cap-section h2{font-size:23px!important;line-height:1.35!important;}
+:root .cap-section>span{background:#e4f1f1;padding:6px 8px;border-radius:5px;}
+:root .cap-card{padding:18px 20px;border-radius:9px;}
+:root .cap-kpis{gap:12px;margin:8px 0 12px;}
+:root .cap-kpis .cap-card{background:#fff;}
+:root .cap-kpis small{min-height:31px;font-weight:600;line-height:1.5;}
+:root .cap-kpis b{font-size:32px;line-height:1.2;margin:10px 0;}
+:root .cap-kpis p{font-size:12px;line-height:1.6;}
+:root .cap-note{background:#f0f5f8;color:#354a63;border-left-color:#8498ae;padding:13px 16px;}
+:root .cap-questions{grid-template-columns:repeat(3,minmax(0,1fr));}
+:root .cap-questions .cap-card{padding:16px 18px;}
+:root .cap-questions .cap-card h3{font-size:15px!important;}
+:root .cap-questions .cap-card p{font-size:13px;line-height:1.65;}
+:root .cap-profile,:root .ops-context{border-radius:9px;}
+:root .ops-context{background:#edf4f6;color:#354a63;border:1px solid #d8e6e9;border-left:3px solid #087f8c;padding:17px 20px;font-size:13px;}
+:root .ops-context strong{color:#086a76;}
+:root .ops-findings{border-radius:0 7px 7px 0;line-height:1.65;padding:14px 18px;}
+:root .fr-cards{margin:8px 0 14px;}
+:root .fr-context{border-top:3px solid #087f8c;padding:16px 18px;}
+:root .fr-context strong{font-size:19px;}
+:root .fr-flow{gap:10px;}
+:root .fr-stage{background:#edf4f6;border-top-width:2px;}
+:root .cap-table,:root .cap-advanced-table,:root .ops-table{font-size:12px;line-height:1.65;border:1px solid #dce5ee;border-radius:7px;}
+:root .cap-table th,:root .cap-advanced-table th,:root .ops-table th{font-size:11px;color:#354a63;background:#edf3f8;font-weight:650;}
+:root .cap-table td,:root .cap-table th,:root .cap-advanced-table td,:root .cap-advanced-table th,:root .ops-table td,:root .ops-table th{padding:11px 12px;vertical-align:top;}
+:root .cap-table td:not(:first-child),:root .cap-table th:not(:first-child),:root .ops-table .numeric{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+:root .cap-table tbody tr:nth-child(even),:root .cap-advanced-table tbody tr:nth-child(even),:root .ops-table tbody tr:nth-child(even){background:#f8fafc;}
+:root .cap-evidence-scroll,:root .ops-table-scroll,:root .cap-prep-wrap{border-radius:7px;max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;}
+:root .portfolio-links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}
+:root .portfolio-links a{border:1px solid #cbdce2;border-radius:6px;color:#086a76;padding:8px 12px;text-decoration:none;font-size:12px;background:white;line-height:1.5;}
+:root .portfolio-links a:hover{background:#e9f3f4;border-color:#087f8c;}
+:root .portfolio-links a:focus-visible,:root .cap-hero a:focus-visible{outline:3px solid #2866c9;outline-offset:3px;}
+:root .portfolio-status{display:inline-flex;align-items:center;gap:8px;color:#526278;font-size:12px;border:1px solid #dce5ee;border-radius:6px;padding:9px 12px;margin:5px 0 12px;background:#fff;}
+:root .portfolio-status strong{color:#086a76;}
+:root .portfolio-links a,:root .wiq-current{overflow-wrap:anywhere;}
+[data-testid="stPlotlyChart"]{box-sizing:border-box;border:1px solid #dce5ee;border-radius:9px;padding:8px;background:#fff;}
+[data-testid="stExpander"]{border-color:#dce5ee;border-radius:8px;}
+[data-testid="stMainBlockContainer"]{max-width:1280px!important;}
+[data-testid="stMainBlockContainer"] p{line-height:1.65;}
+[data-testid="stMainBlockContainer"] h3{margin-top:12px!important;margin-bottom:3px!important;}
+.st-key-wiq_navigation .wiq-section{font-size:9px;letter-spacing:.08em;line-height:1.7;}
+.st-key-wiq_navigation .wiq-study{margin:16px 8px 0;font-size:10px;white-space:normal;}
+.st-key-wiq_navigation .wiq-current{font-size:10px!important;line-height:1.7;}
+.st-key-wiq_navigation .st-key-wiq_active button{background:#e6f1f2!important;color:#086a76!important;border-left-color:#087f8c!important;}
+@media(max-width:1000px){:root .cap-questions{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:600px){
+ [data-testid="stMainBlockContainer"]{padding:3.8rem 1rem 2rem!important;}
+ :root .cap-hero{padding:23px 20px;}
+ :root .cap-hero h1{font-size:28px!important;line-height:1.18!important;}
+ :root .cap-subtitle{font-size:15px;}
+ :root .cap-hero p{font-size:13px;}
+ :root .cap-section{margin-top:28px;gap:10px;}
+ :root .cap-section h2{font-size:20px!important;}
+ :root .cap-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+ :root .cap-kpis .cap-card{padding:14px 12px;}
+ :root .cap-kpis b{font-size:27px;}
+ :root .cap-kpis small{min-height:37px;font-size:10px;}
+ :root .cap-kpis p{font-size:11px;}
+ :root .cap-questions{grid-template-columns:1fr;}
+ :root .cap-grid,:root .fr-cards{gap:10px;}
+ :root .cap-advanced-table{min-width:420px;}
+ :root .ops-table{min-width:0;}
+ :root .ops-table:has(thead tr>:nth-child(3)){min-width:520px;}
+ :root .cap-table td,:root .cap-table th{padding:9px 8px;font-size:11px;}
+ :root .portfolio-links a{min-height:42px;box-sizing:border-box;display:flex;align-items:center;}
+ .st-key-wiq_navigation button{min-height:44px!important;}
+ [data-testid="stPlotlyChart"]{padding:3px;}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;}}
+</style>"""
+
+
+
+READING_CSS = """<style>
+/* Optional document scrolling for long reports and full-page review captures. */
+[data-testid="stApp"],[data-testid="stAppViewContainer"]{position:relative!important;height:auto!important;min-height:100vh;overflow:visible!important;}
+[data-testid="stAppViewContainer"]{align-items:flex-start;}
+[data-testid="stAppViewContainer"]>div:has(>main){height:auto!important;min-width:0;flex:1;}
+main[data-testid="stMain"]{height:auto!important;overflow:visible!important;min-height:100vh;}
+[data-testid="stSidebar"]{position:sticky!important;top:0;height:100vh!important;align-self:flex-start;}
+/* Keep the full desktop contents stable during document capture/printing. */
+@media(min-width:1000px){
+ [data-testid="stSidebar"]{left:0!important;margin-left:0!important;transform:none!important;transition:none!important;}
+ [data-testid="stSidebar"] button[aria-label="Collapse sidebar"]{display:none;}
+ [data-testid="stSidebarCollapsedControl"]{display:none!important;}
+}
+@media(max-width:640px){[data-testid="stSidebar"]{position:fixed!important;z-index:1000000;}}
+</style>"""
+
 
 def apply_product_theme():
-    st.markdown(CSS, unsafe_allow_html=True)
+    st.markdown(CSS + PORTFOLIO_CSS, unsafe_allow_html=True)
+    if st.session_state.get("portfolio_reading_view",False):
+        st.markdown(READING_CSS,unsafe_allow_html=True)
 
 
 def chips(*items):
@@ -143,12 +239,3 @@ def panel(key, title, subtitle=''):
 
 def boundary(text):
     st.markdown(f'<p class="wiq-boundary">{escape(text)}</p>', unsafe_allow_html=True)
-
-
-def publication_hold(title, study):
-    """Show a result-free availability state before importing any study loaders."""
-    st.title(title)
-    st.caption(study)
-    st.info(PUBLIC_HOLD, icon=":material/lock:")
-    st.markdown("This public preview shows the study navigation. "
-                "Charts, tables and downloads are withheld pending approval for their release.")

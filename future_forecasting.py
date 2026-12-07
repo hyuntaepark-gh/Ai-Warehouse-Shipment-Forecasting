@@ -1,13 +1,9 @@
 """Archived December 2016 projections; never current forecasts or future accuracy."""
-
-from deployment.analytics_access import table_view
 from ui_controls import choice
 from product_layout import boundary, insights, mini_cards, panel
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
-
-from deployment.analytics_access import selected as approved_selection
 from chart_access import chart_header, chart_options, chart_view, data_section, filters, download_frame, source_detail
 
 from data_loading import DataIssue, source_directory
@@ -31,7 +27,7 @@ def reliability_context(directory):
             predictions = evidence(directory, "recursive_12_week_backtest_predictions")
             warehouses = evidence(directory, "recursive_12_week_warehouse_results")
             st.caption(f"Observed backtest window: {predictions.Week.min():%d %b %Y} – {predictions.Week.max():%d %b %Y} · {len(predictions)} warehouse-weeks · A/C/S only")
-            table_view(readable_table(summary), width="stretch", hide_index=True)
+            st.dataframe(readable_table(summary), width="stretch", hide_index=True)
             source_detail("Source: tables/recursive_12_week_backtest_summary.csv · dates/counts: tables/recursive_12_week_backtest_predictions.csv")
             for model in summary.Model:
                 score = summary.loc[summary.Model.eq(model), "WAPE (%)"].iloc[0]
@@ -41,15 +37,12 @@ def reliability_context(directory):
             data_download(summary, "future_context_historical_backtest")
         except (DataIssue, OSError, ValueError, KeyError) as exc:
             st.warning(f"Historical reliability evidence unavailable: {exc}. Archived forecast totals above do not supply missing accuracy information.")
-        st.caption("Recursive errors can propagate or persist over multiple steps. A favorable pooled historical score does not establish reliable forecasts for every warehouse or origin. The historical backtest is retrospective, not independent post-selection validation. See Model Validation for the full evidence; complete 2017 warehouse-week outcomes are unavailable.")
+        st.caption("Recursive errors can propagate or persist over multiple steps. A favorable pooled historical score does not establish reliable forecasts for every warehouse or origin. The historical backtest is retrospective, not independent post-selection validation. See Model Validation for the full evidence; complete 2017 warehouse-week outcomes are unavailable (53 sparse raw January records exist).")
 
 
 def render_future():
     directory = source_directory()
     boundary("Archived projections from 25 December 2016. Complete 2017 warehouse-week outcomes and valid forecast bounds are unavailable.")
-    if approved_selection("outlook") == "backtest":
-        reliability_context(directory)
-        return
     try:
         archive = load_archive(directory)
     except (DataIssue, OSError, ValueError, KeyError) as exc:
@@ -101,7 +94,7 @@ def render_future():
         figure.update_layout(showlegend=False)
         comparison_chart(figure, "future_warehouse_contributions", height=250)
         with data_section("Contribution table & download", 'Full Data Tables'):
-            table_view(readable_table(current), width="stretch", hide_index=True,
+            st.dataframe(readable_table(current), width="stretch", hide_index=True,
                          column_config={"Contribution_Pct": st.column_config.NumberColumn("Selected volume contribution (%)", format="%.2f")})
         st.caption("Contributions use the selected warehouses and the same horizon as the denominator. They are forecast magnitudes, not actual demand shares, warehouse capacity utilization or risk classifications. Shares are undefined if total projected volume is zero.")
         if current.Projected_Total_Demand.sum() > 0:
@@ -119,7 +112,7 @@ def render_future():
         st.subheader("How does the total change across planning windows?")
         st.caption("These tables always show all three windows for the selected warehouses, independently of the chart's horizon filter. A 12-week total already includes weeks 1–4 and 1–8; do not add the three window totals together.")
         with data_section("Compare detailed 4-, 8- and 12-week totals", 'Methodology'):
-            table_view(readable_table(totals), width="stretch", hide_index=True)
+            st.dataframe(readable_table(totals), width="stretch", hide_index=True)
         st.caption("Combined peak weekly demand is calculated from the sum of projections on each shared date, then maximized. Exported warehouse-level peaks are not added together.")
         data_download(summaries, "future_all_windows_warehouse_summaries")
         data_download(totals, "future_all_windows_combined_summaries")
@@ -127,8 +120,7 @@ def render_future():
 
     with reliability_tab:
         st.info("Forecast uncertainty: no valid lower/upper forecast bounds are exported for these future weeks. Historical_P90 is a historical demand reference, not a confidence interval or physical capacity. No forecast bands or uncertainty estimates are invented.")
-        if not approved_selection("outlook"):
-            reliability_context(directory)
+        reliability_context(directory)
         with data_section("Archive integrity, sources & missing metadata", 'Data Sources'):
             st.info(f"Verified origin: {weekly.Forecast_Origin.iloc[0]:%d %B %Y} · projected weeks: {weekly.Week.min():%d %b %Y} – {weekly.Week.max():%d %b %Y} · {len(weekly)} records · {weekly.Warehouse.nunique()} warehouses × 12 aligned forecast weeks. Coverage is complete for the exported four-warehouse archive.")
             st.caption(f"All four warehouses have exactly one record at each of horizons 1–12 and dates match origin + 7 × horizon days. All 12 exported warehouse/window rows were reconciled across total, mean and peak: {len(checks)} numeric checks, absolute tolerance {TOLERANCE_UNITS:g} demand units.")
@@ -136,7 +128,7 @@ def render_future():
             data_download(checks, "future_forecast_summary_reconciliation")
             st.markdown("""- Primary sources: `future_warehouse_weekly_forecasts.csv` and `future_4_8_12_week_summary.csv`.
     - `future_operational_decision_summary.csv` was inspected; operational risk and planning recommendations are left for Operational Insights. Its recent-history summaries are not displayed as reconstructed historical observations.
-    - No complete 2017 warehouse-week actuals or valid forecast bounds are supplied. There is no actual-demand overlay and no projected-period WAPE/MAE/RMSE.
+    - No complete 2017 warehouse-week actuals or valid forecast bounds are supplied; the raw source contains only 53 sparse January records. There is no actual-demand overlay and no projected-period WAPE/MAE/RMSE.
     - Forecast model identity, model configuration and fitting details are not encoded in the future CSV; the source README describes a recursive historical exercise.
     - Forecast quantities are projected order demand, not confirmed shipments, staffing, physical capacity or verified financial outcomes.
     - Original files are read only. No model is retrained, no new projections are generated and no incomplete coverage is extrapolated.""")

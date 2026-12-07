@@ -1,0 +1,280 @@
+{
+  "schema_version": 1,
+  "publication_status": "cleared_authored_summary",
+  "metric_tables": {
+    "rolling": [
+      {
+        "Model": "Warehouse XGBoost - Aggregated",
+        "WAPE (%)": 12.48,
+        "MAE": 2388657.2,
+        "RMSE": 2906799.96
+      },
+      {
+        "Model": "Warehouse RF - Aggregated",
+        "WAPE (%)": 12.82,
+        "MAE": 2453888.05,
+        "RMSE": 3007074.58
+      },
+      {
+        "Model": "Overall SARIMA Refined - Rolling",
+        "WAPE (%)": 13.05,
+        "MAE": 2498419.1,
+        "RMSE": 3066525.79
+      },
+      {
+        "Model": "Overall Random Forest",
+        "WAPE (%)": 13.09,
+        "MAE": 2506270.58,
+        "RMSE": 3119686.7
+      },
+      {
+        "Model": "Overall XGBoost",
+        "WAPE (%)": 13.58,
+        "MAE": 2599348.55,
+        "RMSE": 3202567.03
+      },
+      {
+        "Model": "Overall ARIMA - Rolling",
+        "WAPE (%)": 13.65,
+        "MAE": 2611795.77,
+        "RMSE": 3199690.02
+      },
+      {
+        "Model": "Overall SARIMA Initial - Rolling",
+        "WAPE (%)": 16.65,
+        "MAE": 3186280.28,
+        "RMSE": 3989249.71
+      },
+      {
+        "Model": "Overall Seasonal Naive",
+        "WAPE (%)": 18.54,
+        "MAE": 3549307.02,
+        "RMSE": 4366689.93
+      },
+      {
+        "Model": "Overall Naive",
+        "WAPE (%)": 19.0,
+        "MAE": 3637302.57,
+        "RMSE": 4667577.84
+      }
+    ],
+    "annual": [
+      {
+        "Model": "TimesFM 3.0",
+        "WAPE (%)": 12.35,
+        "MAE": 2338909.1,
+        "RMSE": 2918049.09
+      },
+      {
+        "Model": "ETS",
+        "WAPE (%)": 12.87,
+        "MAE": 2438165.23,
+        "RMSE": 2992016.95
+      },
+      {
+        "Model": "SARIMAX",
+        "WAPE (%)": 14.07,
+        "MAE": 2665392.55,
+        "RMSE": 3283772.14
+      },
+      {
+        "Model": "Refined SARIMA",
+        "WAPE (%)": 14.08,
+        "MAE": 2665428.35,
+        "RMSE": 3283849.23
+      },
+      {
+        "Model": "Seasonal Naive",
+        "WAPE (%)": 18.75,
+        "MAE": 3550721.48,
+        "RMSE": 4353584.14
+      },
+      {
+        "Model": "Prophet",
+        "WAPE (%)": 19.86,
+        "MAE": 3760871.54,
+        "RMSE": 4445108.13
+      },
+      {
+        "Model": "N-BEATS",
+        "WAPE (%)": 21.22,
+        "MAE": 4019328.04,
+        "RMSE": 4670975.39
+      },
+      {
+        "Model": "N-HiTS",
+        "WAPE (%)": 22.44,
+        "MAE": 4250090.92,
+        "RMSE": 5005617.4
+      }
+    ],
+    "yearly": [
+      {
+        "Model": "TimesFM 3.0",
+        "WAPE (%)": 12.44,
+        "MAE": 2543928.67,
+        "RMSE": 3603694.22,
+        "Year": 2014,
+        "Train_Weeks": 104,
+        "Forecast_Weeks": 52
+      },
+      {
+        "Model": "ETS",
+        "WAPE (%)": 13.14,
+        "MAE": 2686561.42,
+        "RMSE": 3360438.17,
+        "Year": 2014,
+        "Train_Weeks": 104,
+        "Forecast_Weeks": 52
+      },
+      {
+        "Model": "Seasonal Naive",
+        "WAPE (%)": 13.88,
+        "MAE": 2839482.63,
+        "RMSE": 3576906.52,
+        "Year": 2014,
+        "Train_Weeks": 104,
+        "Forecast_Weeks": 52
+      },
+      {
+        "Model": "ETS",
+        "WAPE (%)": 12.46,
+        "MAE": 2611900.04,
+        "RMSE": 3273051.21,
+        "Year": 2015,
+        "Train_Weeks": 156,
+        "Forecast_Weeks": 52
+      },
+      {
+        "Model": "Seasonal Naive",
+        "WAPE (%)": 13.35,
+        "MAE": 2798587.81,
+        "RMSE": 3642744.42,
+        "Year": 2015,
+        "Train_Weeks": 156,
+        "Forecast_Weeks": 52
+      },
+      {
+        "Model": "TimesFM 3.0",
+        "WAPE (%)": 14.4,
+        "MAE": 3019760.73,
+        "RMSE": 3829776.82,
+        "Year": 2015,
+        "Train_Weeks": 156,
+        "Forecast_Weeks": 52
+      }
+    ],
+    "pooled": [
+      {
+        "Model": "ETS",
+        "WAPE (%)": 12.79,
+        "MAE": 2649230.73,
+        "RMSE": 3317032.48
+      },
+      {
+        "Model": "TimesFM 3.0",
+        "WAPE (%)": 13.43,
+        "MAE": 2781844.7,
+        "RMSE": 3718454.15
+      },
+      {
+        "Model": "Seasonal Naive",
+        "WAPE (%)": 13.61,
+        "MAE": 2819035.22,
+        "RMSE": 3609975.57
+      }
+    ]
+  },
+  "volatility": {
+    "warehouses": [
+      "A",
+      "C",
+      "J",
+      "S"
+    ],
+    "cv": [
+      0.304523,
+      0.465548,
+      0.241486,
+      0.428601
+    ],
+    "population": "2012–2016 modeling population, weekly warehouse EDA; distinct from lag-model training rows.",
+    "reference": "Weekly notebook cells[88–90]"
+  },
+  "seasonality": {
+    "stl_strength": 0.602,
+    "lag52_autocorrelation": 0.523316,
+    "training_observations": 208,
+    "test_observations": 52,
+    "population": "Pre-2016 total-demand training series; STL period 52, robust fit. These are descriptive training diagnostics, not forecast accuracy.",
+    "reference": "Weekly notebook cells[270–277]"
+  },
+  "scenario_assumptions": [
+    {
+      "Scenario": "Baseline",
+      "Demand multiplier": 1.0,
+      "Underforecast weight": 2.0,
+      "Overforecast weight": 1.0
+    },
+    {
+      "Scenario": "Demand +10%",
+      "Demand multiplier": 1.1,
+      "Underforecast weight": 2.0,
+      "Overforecast weight": 1.0
+    },
+    {
+      "Scenario": "Demand +20%",
+      "Demand multiplier": 1.2,
+      "Underforecast weight": 2.0,
+      "Overforecast weight": 1.0
+    }
+  ],
+  "archive": {
+    "origin": "2016-12-25",
+    "start": "2017-01-01",
+    "end": "2017-03-19",
+    "horizon_weeks": 12,
+    "status": "Archived projections, not current operational predictions or validated 2017 accuracy."
+  },
+  "cfs": {
+    "status": "approved_package_not_found",
+    "metric": "Counts of published CFS estimate records by area, not shipment volume, tonnage, transport value or warehouse demand.",
+    "restriction": "The referenced approved heatmap, publication approval and integrity manifest were not found in the supplied project or nearby research folders. No CFS values or replacement heatmap are invented."
+  },
+  "sources": {
+    "rolling": "Main report §5.1/Table 1; weekly cell[645]; common_model_comparison.csv (selected score columns only). 51 matched 2016 total-demand weeks; weekly origins with observed-history updates.",
+    "annual": "Academic presentation slide 10; README_summary.md, Full-Year Model Comparison; full_year_model_comparison.csv. End-2015 origin; 52 total-demand weeks, 2016-01-03 through 2016-12-25.",
+    "yearly": "Weekly cells[701–702]; timesfm_historical_yearly_results.csv. Fixed annual origins preceding 2014/2015; 52 target weeks per year/model. ETS configuration selected on these same folds.",
+    "pooled": "Weekly cells[701–702]; timesfm_historical_pooled_summary.csv. 2014–2015 pooled retrospective WAPE, 104 weeks/model; not an arithmetic average of annual WAPE.",
+    "metrics": "WAPE = Σ|forecast − actual| / Σ|actual| × 100; MAE = mean absolute error; RMSE = square root of mean squared error. MAE/RMSE are order-demand quantity units, not financial costs.",
+    "scenario": "Weekly notebook cells[1382–1383]. Hypothetical demand multipliers and penalty weights; original forecasts held fixed. No source-derived loss outputs or savings are distributed.",
+    "archive": "Existing future_forecasting.py / future_data.py; future_warehouse_weekly_forecasts.csv origin/horizon metadata only. No dated quantities or forecast arrays included."
+  },
+  "score_precision_note": "The archived CSV score columns are used at two decimals. Some TimesFM MAE/RMSE values differ slightly from earlier notebook presentation snapshots; values from the two saved versions are not blended. Published WAPE values agree at the displayed precision.",
+  "restrictions": {
+    "Historical Demand": [
+      "Weekly and monthly actual-demand traces",
+      "Original STL and monthly-demand figures",
+      "Exact observed warehouse/category demand marginals"
+    ],
+    "Warehouse Analytics": [
+      "Dated warehouse demand and prediction traces"
+    ],
+    "Model Comparison": [
+      "Aligned actual/prediction arrays and original source-derived plot bytes"
+    ],
+    "Future Forecasting": [
+      "Archived 2017 forecast quantity arrays and source-linked thresholds"
+    ],
+    "Operational Insights": [
+      "Original scenario image, exact demand-pressure ratios and source-derived planning-loss outputs"
+    ],
+    "Model Validation": [
+      "Dated interval forecast paths and original SHAP contribution magnitudes"
+    ],
+    "Data Foundation": [
+      "Raw source rows and unapproved composition slices",
+      "CFS approved heatmap package unavailable in this checkout"
+    ]
+  }
+}

@@ -1,7 +1,5 @@
 """Present coverage, archived inference, and reproducibility for Final Research."""
 
-from deployment.analytics_access import data_path, selected, download_view, table_view
-
 import json
 
 import pandas as pd
@@ -127,31 +125,28 @@ def paired_effect_figure(study, block, pair, focus):
 
 
 def _details(study):
-    pins = json.loads(data_path("research_overview_sources.json", SOURCE_REGISTRY).read_bytes())["artifacts"]
+    pins = json.loads(SOURCE_REGISTRY.read_bytes())["artifacts"]
     inference_key = FAMILY_PINS[study.family]
     for key in (inference_key, *COVERAGE_PINS, *ELIGIBILITY_PINS):
-        if key not in pins:
-            continue
         pin = pins[key]
         source_detail(f'{pin["path"]} · {pin["source_file"]} · {pin["experiment"]} · {pin["run_id"]} · {pin["section"]}')
         source_detail(f'{pin["path"]} · SHA-256 {pin["sha256"]}')
-    if "validation_evidence" in pins:
-        evidence = pins["validation_evidence"]
-        source_detail(f'{evidence["path"]} · {evidence["source_file"]} · {evidence["section"]}')
-        for parent in evidence["parents"]:
-            source_detail(f'{parent["source_path"]} · SHA-256 {parent["sha256"]}')
+    evidence = pins["validation_evidence"]
+    source_detail(f'{evidence["path"]} · {evidence["source_file"]} · {evidence["section"]}')
+    for parent in evidence["parents"]:
+        source_detail(f'{parent["source_path"]} · SHA-256 {parent["sha256"]}')
 
     data = study.inference.assign(family=study.family, run_id=pins[inference_key]["run_id"])
     coverage = study.coverage.reset_index().assign(dataset=study.dataset, scope="V2 complete Ridge cohort")
     with data_section("Saved exploratory comparisons", "Full Data Tables"):
-        table_view(data.drop(columns=["dataset", "family", "run_id"]), hide_index=True, width="stretch")
+        st.dataframe(data.drop(columns=["dataset", "family", "run_id"]), hide_index=True, width="stretch")
     with data_section("Ridge origin coverage", "Full Data Tables"):
-        table_view(coverage, hide_index=True, width="stretch")
+        st.dataframe(coverage, hide_index=True, width="stretch")
     with data_section("Selected retailer and inference family", "CSV Downloads"):
-        download_view("Download inference rows", data.to_csv(index=False),
+        st.download_button("Download inference rows", data.to_csv(index=False),
                            file_name=f"{study.dataset.lower()}_{study.family.lower()}_inference.csv",
                            mime="text/csv", key="validation_research_download", on_click="ignore")
-        download_view("Download Ridge origin coverage", coverage.to_csv(index=False),
+        st.download_button("Download Ridge origin coverage", coverage.to_csv(index=False),
                            file_name=f"{study.dataset.lower()}_ridge_origins.csv",
                            mime="text/csv", key="validation_research_coverage_download", on_click="ignore")
         st.caption("Full source precision. Blank intervals, probabilities, and effects represent unavailable values.")
@@ -190,7 +185,7 @@ def _details(study):
 
 def _controls():
     with st.container(key="validation_research_controls", horizontal=True, vertical_alignment="bottom", gap="xsmall"):
-        dataset = selected("dataset") or st.segmented_control("Retail dataset", DATASETS, default="M5", required=True,
+        dataset = st.segmented_control("Retail dataset", DATASETS, default="M5", required=True,
                                       key="validation_research_dataset", persist_state="session")
         family = st.segmented_control("Inference run", tuple(FAMILY_PINS), default="V3", required=True,
                                      key="validation_research_family", persist_state="session")
@@ -214,8 +209,6 @@ def _comparison(study, options):
 
 def _evidence_status(study):
     e = study.evidence
-    if not e:
-        return
     with st.container(key="validation_research_evidence"):
         st.subheader("Reproducibility evidence")
         replay = (e["v3_local_replay_status"] == "MATCHING_LOCAL_REPLAY"

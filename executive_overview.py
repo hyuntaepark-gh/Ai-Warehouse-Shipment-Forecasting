@@ -1,6 +1,4 @@
 """Insight-led Overview pilot; all figures remain scoped to their source cohorts."""
-
-from deployment.analytics_access import download_view, table_view
 from ui_controls import choice
 from product_layout import insights, panel, scope
 from html import escape
@@ -9,8 +7,6 @@ import json
 
 import plotly.express as px
 import streamlit as st
-
-from deployment.analytics_access import selected as approved_selection
 from chart_access import chart_header, chart_options, chart_view, data_section, filters, download_frame, source_detail
 
 from data_loading import DataIssue, source_directory
@@ -151,7 +147,7 @@ def research_context(data, directory):
             data_download(plotted, "retrospective_demand_view")
         with future:
             st.subheader("What did the archived planning exercise project?")
-            st.warning("Archived origin: December 25, 2016. These are not current forecasts. Complete 2017 warehouse-week outcomes and valid forecast intervals are unavailable, so projected-period accuracy cannot be assessed.")
+            st.warning("Archived origin: December 25, 2016. These are not current forecasts. Complete 2017 warehouse-week outcomes and valid forecast intervals are unavailable (53 sparse raw January records exist), so projected-period accuracy cannot be assessed.")
             try:
                 archive = load_archive(directory)
                 weekly = archive["weekly"]
@@ -174,7 +170,7 @@ def research_context(data, directory):
                 source_note("future", "planning")
                 st.caption("Planning labels are illustrative and their classification rules are undocumented. Historical P90 is a demand reference, not physical capacity or an uncertainty bound. No operating requirement or financial savings is inferred.")
                 with data_section("Illustrative planning labels & source considerations", 'Full Data Tables'):
-                    table_view(readable_table(planning), hide_index=True, width="stretch")
+                    st.dataframe(readable_table(planning), hide_index=True, width="stretch")
                 data_download(displayed, "archived_future_forecasts")
                 data_download(planning, "archived_planning_summary")
             except (DataIssue, OSError, ValueError, KeyError) as exc:
@@ -185,18 +181,18 @@ def evidence_details(data, directory):
     with data_section("Sources, methods & research limitations", 'Research Limitations'):
         st.write("Demand is recorded order quantity, not confirmed shipments. Physical capacity, headcount, inventory and verified operating costs are unavailable. WAPE is sum of absolute forecast errors / sum of absolute actual demand × 100; lower error does not establish operational benefit.")
         st.write("The 2016 holdout was revisited for exploratory comparisons and framework selection. Retrospective, rolling, recursive and archived future results stay separate. No chart implies independent post-selection validation or future accuracy.")
-        table_view(data["conclusions"], hide_index=True, width="stretch")
-        table_view(data["limitations"], hide_index=True, width="stretch")
+        st.dataframe(data["conclusions"], hide_index=True, width="stretch")
+        st.dataframe(data["limitations"], hide_index=True, width="stretch")
         source_note("conclusions", "limitations")
         with data_section("Source inventory, schemas & evaluation families", 'Data Sources'):
             records = cached_inventory(directory)
             csv_records = [r for r in records if r["type"] == ".csv"]
             st.caption(f"{len(csv_records)} CSV tables · {len(records)} original source files · {sum('error' in r for r in csv_records)} CSV read errors. Undated supplementary evaluations remain unverified.")
-            table_view([{"File": r["file"], "Rows": r.get("rows"), "Evaluation family": r["evaluation_context"]["family"], "Period": r["evaluation_context"]["period"], "Read error": r.get("error", "")} for r in csv_records], hide_index=True, width="stretch")
+            st.dataframe([{"File": r["file"], "Rows": r.get("rows"), "Evaluation family": r["evaluation_context"]["family"], "Period": r["evaluation_context"]["period"], "Read error": r.get("error", "")} for r in csv_records], hide_index=True, width="stretch")
             selected = st.selectbox("Inspect CSV schema", [r["file"] for r in csv_records], persist_state="session", key="bi_executive_overview_inspect_csv_schema")
             if selected:
                 st.json(next(r for r in csv_records if r["file"] == selected))
-            download_view("Download full source inventory", json.dumps(records, indent=2), file_name="source_inventory.json", mime="application/json")
+            st.download_button("Download full source inventory", json.dumps(records, indent=2), file_name="source_inventory.json", mime="application/json")
 
 
 def render_overview():
@@ -209,10 +205,7 @@ def render_overview():
             st.caption("Restore the original source folder or set CAPSTONE_DATA_DIR, then refresh.")
             return
         try:
-            if approved_selection("holdout"):
-                data = load_overview(directory, fields=("holdout", "weekly", "quarterly"))
-            else:
-                data = load_overview(directory)
+            data = load_overview(directory)
             kpi = holdout_kpis(data)
         except (DataIssue, OSError, ValueError, KeyError) as exc:
             st.error(f"Cannot load Executive Overview: {exc}")
@@ -231,8 +224,6 @@ def render_overview():
                 observed_trend(data, compact=True)
             with right, panel("overview_ranking", "The model result", "Same aggregate target · same 52-week holdout"):
                 holdout_comparison(data, kpi, compact=True)
-        if approved_selection("holdout"):
-            return
         warehouse_summary(data)
         ets = data["holdout"].loc[data["holdout"].Model.eq("ETS"), "WAPE (%)"].iloc[0]
         insights([

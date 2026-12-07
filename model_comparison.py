@@ -5,8 +5,6 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
-
-from deployment.analytics_access import selected as approved_selection
 from chart_access import chart_header, chart_options, chart_view, data_section, filters, download_frame, source_detail
 from product_layout import PLOT_CONFIG
 
@@ -72,8 +70,7 @@ def supplementary_panel(directory):
 def render_model_comparison():
     directory = source_directory()
     with st.container(horizontal=True, gap="xsmall", vertical_alignment="bottom"):
-        locked_group = approved_selection("comparison")
-        group = locked_group or st.selectbox("Evaluation group", GROUPS, key="comparison_group", persist_state="session", width=232)
+        group = st.selectbox("Evaluation group", GROUPS, key="comparison_group", persist_state="session", width=232)
         refine_box = filters("Options", "model_comparison_options")
     details_slot = st.container()
     overview_slot = st.container()
@@ -148,10 +145,7 @@ def render_model_comparison():
         else:
             st.info("Per-warehouse 4/8-week summary scores are not exported. No missing metrics or rankings are manufactured; aligned predictions can still be viewed below. Select the pooled sample or 12 weeks for exported scores.")
             st.caption("Model types: Recursive XGBoost · recursive gradient-boosted trees; Seasonal Naive · seasonal benchmark.")
-        if locked_group:
-            predictions_tab = st.container()
-        else:
-            predictions_tab, extras_tab = st.tabs(["Aligned predictions", "Supplementary evidence"])
+        predictions_tab, extras_tab = st.tabs(["Aligned predictions", "Supplementary evidence"])
         if not predictions.empty:
             with predictions_tab:
                 st.subheader("Actual vs predicted · aligned historical observations")
@@ -177,9 +171,8 @@ def render_model_comparison():
                     st.caption("Model types: original nonnegative XGBoost warehouse forecast and hierarchical reconciliation of that forecast. This chart is independent of the selected rolling-model filters above.")
                     prediction_panel(diagnostic, list(diagnostic.Model.unique()), "comparison_reconciliation_plot", "Different sample and methodology from the rolling score table above.")
         st.divider()
-        if not locked_group:
-            with extras_tab:
-                supplementary_panel(directory)
+        with extras_tab:
+            supplementary_panel(directory)
         st.caption("Order demand is not verified shipment volume. No causal explanation for demand spikes is inferred. No model has been retrained and no forecast has been generated.")
     except (DataIssue, OSError, ValueError, KeyError) as exc:
         st.warning(f"Model comparison data unavailable: {exc}")

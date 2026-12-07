@@ -1,7 +1,5 @@
 """Research landing page for the final M5 and Favorita study."""
 
-from deployment.analytics_access import data_path, selected, table_view
-
 from html import escape
 import json
 
@@ -120,7 +118,7 @@ def _log_finding(data):
 
 
 def _research_details(data: ResearchOverviewData):
-    registry = json.loads(data_path("research_overview_sources.json", SOURCE_REGISTRY).read_text(encoding="utf-8"))
+    registry = json.loads(SOURCE_REGISTRY.read_text(encoding="utf-8"))
     for key in OVERVIEW_SOURCES:
         pin = registry["artifacts"][key]
         source_detail(f'{pin["source_file"]} · {pin["experiment"]} · {pin["run_id"]} · {pin["section"]}')
@@ -132,12 +130,12 @@ def _research_details(data: ResearchOverviewData):
             "Direct Ridge fits forecasts for each lead. Recursive Ridge feeds earlier predictions into later leads."
         )
     with data_section("Horizon results", "Full Data Tables"):
-        table_view(data.horizon_wape.rename(columns=METHOD_LABELS).join(data.origins), width="stretch")
+        st.dataframe(data.horizon_wape.rename(columns=METHOD_LABELS).join(data.origins), width="stretch")
     with data_section("Matched V1 → V2 correction and V3 component ablations", "Full Data Tables"):
-        table_view(data.matched[["V1_WAPE", "V2_WAPE"]].rename(index=METHOD_LABELS), width="stretch")
-        table_view(data.ablations.rename(index=COMPONENT_LABELS), width="stretch")
+        st.dataframe(data.matched[["V1_WAPE", "V2_WAPE"]].rename(index=METHOD_LABELS), width="stretch")
+        st.dataframe(data.ablations.rename(index=COMPONENT_LABELS), width="stretch")
     with data_section("Annual meta-model eligibility", "Full Data Tables"):
-        table_view(data.meta_annual[["pooled_WAPE", "status"]], width="stretch")
+        st.dataframe(data.meta_annual[["pooled_WAPE", "status"]], width="stretch")
     with data_section("Local research exports", "CSV Downloads"):
         st.caption("These local research tables are pending public redistribution clearance.")
     with data_section("Interpreting the research", "Research Limitations"):
@@ -155,7 +153,7 @@ def render_research_overview():
         header(
             "How do numerical safeguards and model choice affect retail sales forecasts at different horizons?",
         )
-        dataset = selected("dataset") or st.segmented_control(
+        dataset = st.segmented_control(
             "Dataset", DATASETS, format_func=lambda value: STUDY[value][0],
             default="Favorita", required=True, key="retail_overview_dataset", persist_state="session",
         )

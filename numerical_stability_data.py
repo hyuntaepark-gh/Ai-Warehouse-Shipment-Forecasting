@@ -1,7 +1,5 @@
 """Read the pinned full-cohort ablations and the separate matched correction."""
 
-from deployment.analytics_access import data_path, retail_datasets
-
 from dataclasses import dataclass
 import json
 from math import isclose, isfinite
@@ -130,9 +128,9 @@ def prepare_numerical_stability(dataset, horizon, method, tables, prior_run):
 
 def load_numerical_stability(horizon, method, directory: Path = EXPORT_DIRECTORY):
     tables = read_pinned_research_exports(SOURCES, directory)
-    registry = json.loads(data_path("research_overview_sources.json", SOURCE_REGISTRY).read_text(encoding="utf-8"))["artifacts"]
+    registry = json.loads(SOURCE_REGISTRY.read_text(encoding="utf-8"))["artifacts"]
     prior_run = registry["matched"]["prior_run_id"]
     return {
         dataset: prepare_numerical_stability(dataset, horizon, method, tables, prior_run)
-        for dataset in retail_datasets(DATASETS)
+        for dataset in DATASETS
     }

@@ -1,0 +1,419 @@
+{
+  "dataset": {
+    "original_records": 1048575,
+    "warehouses": 4,
+    "products": 2160,
+    "categories": 33,
+    "period": "2012–2016",
+    "modeling_rows": 1036643
+  },
+  "coverage": {
+    "target": 90.0,
+    "observed": 90.82,
+    "warehouse_weeks": 207,
+    "reference": "Main report §5.3; academic presentation slide 15; weekly notebook cell 822"
+  },
+  "experiments": [
+    {
+      "id": "rolling",
+      "title": "Rolling one-week-ahead forecasts",
+      "scope": "2016 · 51 matched weeks · 2016-01-10 to 2016-12-25",
+      "protocol": "Weekly origins; lag inputs update with earlier observed demand. RF and XGBoost warehouse forecasts are summed; SARIMA is fitted to total demand. Every score targets the same total-demand series.",
+      "reference": "Main report §5.1, Table 1; weekly notebook cell 645; common_model_comparison.csv",
+      "models": [
+        "Naive",
+        "SARIMA",
+        "Random Forest",
+        "XGBoost"
+      ],
+      "wape": [
+        19.0,
+        13.05,
+        12.82,
+        12.48
+      ]
+    },
+    {
+      "id": "annual",
+      "title": "Fixed-origin annual forecasts",
+      "scope": "2016 · 52 weeks · total order demand",
+      "protocol": "Single origin at the end of 2015; forecast weeks 2016-01-03 to 2016-12-25 using pre-2016 history. Retrospective annual experiment; separate from weekly updates.",
+      "reference": "Academic presentation slide 10; weekly notebook cells 699, 1531; full_year_model_comparison.csv; README_summary.md, Additional Full-Year Forecasting Results",
+      "models": [
+        "Seasonal Naive",
+        "ETS",
+        "TimesFM 3.0"
+      ],
+      "wape": [
+        18.75,
+        12.87,
+        12.35
+      ]
+    },
+    {
+      "id": "m5",
+      "title": "M5 retail replication",
+      "scope": "Separate retail sales · 10 stores · final 52 weeks · 520 store-weeks",
+      "protocol": "Chronological last-52-week holdout; lag features use earlier observed sales. This is a rolling one-week prediction task within the test segment, not a 52-step fixed-origin forecast. Exact calendar test dates are not recorded in the reporting export.",
+      "reference": "Main report §5.4; academic presentation slide 17; weekly notebook cells 1315, 1336; m5_external_validation.csv",
+      "models": [
+        "Seasonal Naive",
+        "XGBoost"
+      ],
+      "wape": [
+        10.99,
+        4.57
+      ]
+    },
+    {
+      "id": "recursive",
+      "title": "12-week recursive diagnostic",
+      "scope": "Early 2016 · 3 eligible warehouses · 36 warehouse-weeks",
+      "protocol": "Origin at end of 2015; 2016-01-03 to 2016-03-20. Earlier predictions feed later lags. Warehouse J is excluded. Pooled warehouse-week WAPE; this cohort differs from the rolling total-demand comparison.",
+      "reference": "Main report §6; weekly notebook cell 1407; recursive_12_week_backtest_summary.csv, Horizon_Weeks=12",
+      "models": [
+        "Seasonal Naive",
+        "XGBoost"
+      ],
+      "wape": [
+        70.62,
+        59.39
+      ]
+    }
+  ],
+  "category": {
+    "years": [
+      "2014",
+      "2015",
+      "2016"
+    ],
+    "Seasonal Naive": [
+      18.68,
+      18.88,
+      24.5
+    ],
+    "XGBoost": [
+      17.84,
+      19.7,
+      19.79
+    ],
+    "mean": {
+      "Seasonal Naive": 20.68,
+      "XGBoost": 19.11
+    },
+    "scope": "Category-week WAPE · expanding chronological backtests · 2014–2016; 23 modeled categories in the 2016 comparison. Earlier years are development evidence.",
+    "protocol": "Each test year follows its training history; historical demand lags update from prior observations. The mean is an arithmetic mean of annual WAPE, not a pooled WAPE. Exact per-year date bounds and cohort counts are not supplied in the report table.",
+    "reference": "Main report §5.2, Table 2; academic presentation slides 12 and 14"
+  },
+  "methodology": {
+    "population": {
+      "missing_dates": 11239,
+      "dated_observations": 1037336
+    },
+    "fields": [
+      "Product_Code",
+      "Warehouse",
+      "Product_Category",
+      "Date",
+      "Order_Demand"
+    ],
+    "preparation": [
+      {
+        "check": "Missing dates",
+        "counts": [
+          {
+            "value": 11239,
+            "population": "raw records"
+          }
+        ],
+        "decision": "Exclude records without usable dates from time-series analysis.",
+        "reference": "Main report §3, paragraph 13; weekly notebook cells[19–20]"
+      },
+      {
+        "check": "Repeated records",
+        "counts": [
+          {
+            "value": 122423,
+            "population": "raw records duplicating an earlier row"
+          }
+        ],
+        "decision": "Investigated and retained: repeated rows may be separate order lines.",
+        "reference": "Main report §3, paragraph 14; weekly notebook cells[19–20]"
+      },
+      {
+        "check": "Zero quantities",
+        "counts": [
+          {
+            "value": 28681,
+            "population": "raw records"
+          }
+        ],
+        "decision": "Retained; zero demand can be meaningful.",
+        "reference": "Academic presentation slide 5; weekly notebook cells[19–20]"
+      },
+      {
+        "check": "Negative demand",
+        "counts": [
+          {
+            "value": 10469,
+            "population": "raw records"
+          },
+          {
+            "value": 5899,
+            "population": "dated records"
+          }
+        ],
+        "decision": "Signed quantities retained in the original study. Dropping and clipping were sensitivity checks, not universal cleaning rules.",
+        "reference": "Main report §3, paragraph 14; weekly notebook cells[19–20]"
+      },
+      {
+        "check": "Weekly aggregation",
+        "counts": [],
+        "decision": "Sum order demand into total, warehouse-week and category-week series.",
+        "reference": "Main report §3, paragraph 14"
+      },
+      {
+        "check": "Chronological separation",
+        "counts": [],
+        "decision": "Train on earlier observations; evaluate on later observations under each experiment’s information rules.",
+        "reference": "Main report §§4.2–4.4; weekly notebook cell[114]"
+      }
+    ],
+    "workflow": [
+      [
+        "Data Collection",
+        "Identify Historical Product Demand as the primary order-demand source."
+      ],
+      [
+        "Data Cleaning and Quality Validation",
+        "Check dates, repeated rows, zero quantities and signed demand."
+      ],
+      [
+        "Exploratory Data Analysis",
+        "Inspect seasonality, demand spikes and differences across groups."
+      ],
+      [
+        "Weekly Aggregation and Feature Engineering",
+        "Build weekly series and features from earlier demand."
+      ],
+      [
+        "Baseline Forecasting",
+        "Establish naive and seasonal-naive references."
+      ],
+      [
+        "Statistical and Machine Learning Models",
+        "Fit model families to each documented forecasting task."
+      ],
+      [
+        "Chronological Backtesting",
+        "Evaluate later periods using earlier training history."
+      ],
+      [
+        "Model Evaluation and Comparison",
+        "Compare WAPE, MAE and RMSE on matched observations."
+      ],
+      [
+        "Explainability and Forecast Uncertainty",
+        "Use SHAP, feature removal and prediction intervals."
+      ],
+      [
+        "Operational Planning Insights",
+        "Interpret capacity, staffing and inventory scenarios with caveats."
+      ]
+    ],
+    "features": [
+      [
+        "Lagged demand",
+        "Earlier weekly demand, including annual seasonal history."
+      ],
+      [
+        "Rolling demand statistics",
+        "Historical rolling means summarize recent demand levels."
+      ],
+      [
+        "Seasonal calendar features",
+        "Month, quarter and week of year describe the seasonal position."
+      ],
+      [
+        "Group identifiers",
+        "Warehouse or product-category indicators distinguish relevant groups."
+      ],
+      [
+        "Historical variation",
+        "Rolling standard deviation describes recent demand variability."
+      ]
+    ],
+    "protocols": [
+      [
+        "Rolling one-week-ahead",
+        "Observed history updates",
+        "At each weekly origin, earlier observed demand updates the lag inputs. Predict the next week."
+      ],
+      [
+        "Fixed-origin annual",
+        "One origin · no weekly actual updates",
+        "Forecast the full year from pre-test history. Later test outcomes do not refresh that forecast."
+      ],
+      [
+        "Recursive multi-week",
+        "Predictions feed future lags",
+        "Start from one origin, then feed earlier predictions into later forecast steps. Errors can propagate."
+      ],
+      [
+        "Warehouse and category levels",
+        "Target and aggregation differ",
+        "Evaluate individual groups or sum forecasts. A total-demand score can hide local errors."
+      ],
+      [
+        "M5 external retail experiment",
+        "Independent sales population",
+        "A separate store-level retail holdout uses earlier observed sales in lag inputs. It is not a fixed-origin annual shipment test."
+      ]
+    ],
+    "dataset_roles": [
+      [
+        "Historical Product Demand",
+        "PRIMARY · ORDER DEMAND",
+        "Product order lines support the original weekly warehouse and category forecasting study."
+      ],
+      [
+        "M5",
+        "REPLICATION · RETAIL SALES",
+        "Independent store-level sales test the forecasting workflow on a separate population."
+      ],
+      [
+        "Favorita",
+        "LATER EXTENSION · RETAIL SALES",
+        "Separate retail forecasting research on stability and horizon-aware model selection."
+      ],
+      [
+        "Dynamic Supply Chain Logistics",
+        "EXPLORATORY · OPERATIONAL RISK",
+        "Independent disruption and logistics analysis; scenario labels do not establish observed incidents."
+      ],
+      [
+        "Public freight indicators",
+        "CONTEXTUAL · TRANSPORT DATA",
+        "Exploratory freight and commodity-flow work with distinct units and time periods."
+      ]
+    ],
+    "references": {
+      "population": "Main report §3, paragraphs 13–14 (zero-based OOXML paragraph indices); academic presentation slides 4–5; weekly notebook cells[11], [19–20]",
+      "workflow": "Main report §§3–6; weekly notebook cell[0], weekly research sequence",
+      "features": "Main report §4.2, paragraph 23; weekly notebook cell[114] (shifted rolling means and standard deviation); group indicators described in report §4.2",
+      "evaluation": "Main report §§4.1–4.4, §5.1, §5.2, §5.4 and §6; academic presentation slide 10; existing STEP 1 experiment references",
+      "dataset_roles": "Weekly notebook cells[0], [5], [11]; final notebook cells[1], [3–4]"
+    }
+  },
+  "advanced": {
+    "warehouse": {
+      "warehouses": [
+        "A",
+        "C",
+        "J",
+        "S"
+      ],
+      "observations": [
+        52,
+        52,
+        51,
+        52
+      ],
+      "Naive": [
+        40.07,
+        48.19,
+        20.14,
+        54.69
+      ],
+      "Random Forest": [
+        30.71,
+        34.95,
+        10.11,
+        49.01
+      ],
+      "XGBoost": [
+        45.09,
+        34.46,
+        10.76,
+        44.46
+      ],
+      "scope": "2016 rolling one-week predictions · 207 warehouse-weeks · trained before 2016; lag inputs use earlier observed demand. A, C and S: 52 weeks each; J: 51.",
+      "reference": "Weekly notebook cells[546], [549], [553], [587], [593], [1562]"
+    },
+    "ablation": {
+      "variants": [
+        "Full XGBoost",
+        "Without Lag-52",
+        "Without rolling features",
+        "Without category identity",
+        "Without calendar features"
+      ],
+      "wape": [
+        19.11,
+        21.14,
+        19.14,
+        19.59,
+        19.77
+      ],
+      "scope": "Category-model XGBoost · expanding annual backtests, 2014–2016 · arithmetic mean of annual category-week WAPE; not pooled WAPE.",
+      "reference": "Main report §5.2, paragraph 83; weekly notebook cells[1143], [1146–1147], [1150–1152]"
+    },
+    "interval": {
+      "target": 90.0,
+      "observed": 90.82,
+      "covered": 188,
+      "observations": 207,
+      "warehouses": [
+        "A",
+        "C",
+        "J",
+        "S"
+      ],
+      "coverage": [
+        78.85,
+        86.54,
+        100.0,
+        98.08
+      ],
+      "warehouse_observations": [
+        52,
+        52,
+        51,
+        52
+      ],
+      "quantile_separate_observed": 83.09,
+      "scope": "Empirical intervals around XGBoost warehouse forecasts · errors calibrated on 2015, evaluated retrospectively in 2016 · 207 warehouse-weeks.",
+      "reference": "Main report §5.3; academic presentation slide 15; weekly notebook cells[748], [754–756], [764], [767], [822]; separate quantile method: cell[825]"
+    },
+    "alerts": {
+      "observations": 207,
+      "actual_high": 24,
+      "triggered": 202,
+      "captured": 24,
+      "recall": 100.0,
+      "precision": 11.88,
+      "scope": "2016 · empirical-interval upper-bound alerts · original warehouse-specific training-demand P90 threshold (margin 1.00) · 207 warehouse-weeks.",
+      "reference": "Main report §5.3, paragraph 91; weekly notebook cells[771], [774], [781–784], [787]"
+    },
+    "excluded_original_outputs": [
+      {
+        "id": "original_shap",
+        "title": "Original SHAP figure and contribution magnitudes",
+        "availability": "Exact mean-absolute SHAP values exist in weekly notebook cell[1029].",
+        "restriction": "Existing publication decisions do not clear the original output or its demand-unit contribution magnitudes for this channel. No screenshot reconstruction or contribution array is published."
+      },
+      {
+        "id": "original_interval_trace",
+        "title": "Original interval forecast trace",
+        "availability": "Saved notebook plots contain actual demand, forecasts and interval bounds.",
+        "restriction": "Existing B-WOBS / B-WFORECAST controls withhold dated actuals, forecast traces and source-linked thresholds; no trace is republished."
+      },
+      {
+        "id": "original_scenario",
+        "title": "Original operational scenario chart",
+        "availability": "Saved warehouse_scenario_alerts.png exists.",
+        "restriction": "Original figure bytes and embedded scenario/source-linked values have no recorded channel clearance; no figure is republished."
+      }
+    ]
+  }
+}

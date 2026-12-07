@@ -1,7 +1,5 @@
 """Forecast horizon explorer for the final retailer study."""
 
-from deployment.analytics_access import data_path, selected, download_view, table_view
-
 import json
 
 import pandas as pd
@@ -141,13 +139,13 @@ def _details(data, *, include_downloads, registry):
     })
     with data_section("Ridge results · " + STUDY[data.dataset][0], "Full Data Tables"):
         if include_downloads:
-            table_view(display_table, hide_index=True, width="stretch")
+            st.dataframe(display_table, hide_index=True, width="stretch")
         else:
             # The interactive dataframe toolbar provides a client-side CSV export.
             st.table(display_table, hide_index=True)
     if include_downloads:
         with data_section("Selected retailer · all five horizons", "CSV Downloads"):
-            download_view("Download horizon results", table.to_csv(index=False), mime="text/csv",
+            st.download_button("Download horizon results", table.to_csv(index=False), mime="text/csv",
                                file_name=f"forecast_horizons_{data.dataset.lower()}.csv",
                                key="horizon_download", on_click="ignore")
             st.caption("Full source precision. Blank scores indicate unavailable results. Local research use.")
@@ -170,7 +168,7 @@ def _details(data, *, include_downloads, registry):
 
 def _controls():
     with st.container(key="horizon_controls", horizontal=True, vertical_alignment="bottom"):
-        dataset = selected("dataset") or st.segmented_control(
+        dataset = st.segmented_control(
             "Retail dataset", DATASETS, default="M5", required=True, key="horizon_dataset", persist_state="session",
         )
         focus = st.selectbox(
@@ -204,9 +202,8 @@ def render_forecast_horizons(*, include_downloads=True, load_data=None, registry
         with st.container(key="horizon_finding"):
             st.markdown(horizon_finding(data, metric, focus, methods))
         annual = data.annual_disjoint
-        annual_text = (f"{annual['M5']} disjoint 52-week origins for M5 and {annual['Favorita']} for Favorita"
-                       if len(annual) == len(DATASETS) else f"{annual[dataset]} disjoint 52-week origins for {dataset}")
-        boundary(f"Annual evidence is limited to {annual_text}. V2 followed review of the original evaluation. "
+        boundary(f"Annual evidence is limited to {annual['M5']} disjoint 52-week origins for M5 and "
+                 f"{annual['Favorita']} for Favorita. V2 followed review of the original evaluation. "
                  "Error differences are descriptive, and target windows vary by horizon.")
 
         with st.container(key="horizon_panels"):
@@ -230,5 +227,5 @@ def render_forecast_horizons(*, include_downloads=True, load_data=None, registry
                                 config=CHART_CONFIG, key="horizon_coverage_chart")
                 st.caption("Labels show disjoint / all scored origins. The score uses the full set.")
         if registry is None:
-            registry = json.loads(data_path("research_overview_sources.json", SOURCE_REGISTRY).read_text(encoding="utf-8"))["artifacts"]
+            registry = json.loads(SOURCE_REGISTRY.read_text(encoding="utf-8"))["artifacts"]
         _details(data, include_downloads=include_downloads, registry=registry)
