@@ -1,6 +1,8 @@
 """Public authored research reporting. Never imports analytical data loaders."""
-import hashlib
-import json
+from report_components import chart, render_table, workflow
+from research_registry import headline_cards, reported_score, percent, alert_confusion
+from reporting_assets import load_public_asset
+from platform_theme import semantic_css
 from html import escape
 from pathlib import Path
 
@@ -12,11 +14,7 @@ TEAL, NAVY, MUTED = '#087f8c', '#182e4c', '#8498ae'
 
 
 def load_reporting():
-    manifest = json.loads((ASSETS / 'manifest.json').read_text(encoding='utf-8'))
-    payload = (ASSETS / 'capstone_summary.json').read_bytes()
-    if hashlib.sha256(payload).hexdigest() != manifest['assets'][0]['sha256']:
-        raise ValueError('Capstone reporting asset does not match its reviewed manifest.')
-    return json.loads(payload), manifest
+    return load_public_asset("capstone_summary.json", ASSETS)
 
 
 CSS = '''<style>
@@ -26,7 +24,7 @@ CSS = '''<style>
 .cap-hero h1{color:white!important;font-size:38px!important;max-width:850px;margin:0 0 12px!important;line-height:1.15!important;}
 .cap-subtitle{font-size:18px;line-height:1.5;color:#dfebf6;max-width:800px;margin:0 0 17px;}
 .cap-hero p{font-size:14px;line-height:1.65;max-width:850px;color:#d6e0ec;}
-.cap-hero a{display:inline-block;background:#ffffff12;color:#fff!important;border:1px solid #ffffff42;padding:8px 14px;border-radius:6px;font-size:12px;text-decoration:none;margin-top:5px;}
+.cap-hero>a{display:inline-block;background:#ffffff12;color:#fff!important;border:1px solid #ffffff42;padding:8px 14px;border-radius:6px;font-size:12px;text-decoration:none;margin-top:5px;}
 .cap-section{display:flex;align-items:baseline;gap:13px;margin:29px 0 11px;border-bottom:1px solid #dce4ed;padding-bottom:10px;}
 .cap-section>span{color:#087f8c;font:700 12px monospace;}.cap-section h2{font-size:23px!important;margin:0!important;padding:0!important;letter-spacing:-.03em;}
 .cap-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
@@ -71,6 +69,8 @@ CSS = '''<style>
 @media(max-width:600px){.cap-horizons{grid-template-columns:1fr;}.cap-alert-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}.cap-advanced-table th,.cap-advanced-table td{padding:8px 5px;font-size:11px;}}
 </style>'''
 
+CSS = semantic_css(CSS).replace("!important", "")
+
 
 def html(text):
     st.markdown(text, unsafe_allow_html=True)
@@ -86,8 +86,8 @@ def card(title, text):
 
 
 def table(headers, rows):
-    html('<table class="cap-table"><thead><tr>'+''.join(f'<th scope="col">{escape(h)}</th>' for h in headers)+
-         '</tr></thead><tbody>'+''.join('<tr>'+''.join(f'<td>{escape(str(v))}</td>' for v in row)+'</tr>' for row in rows)+'</tbody></table>')
+    render_table(headers, rows, table_class="cap-table")
+
 
 
 def comparison_figure(experiment):
@@ -107,7 +107,7 @@ def render_comparison(e):
     with st.container(border=True):
         st.subheader(e['title'])
         st.caption(e['scope'])
-        st.plotly_chart(comparison_figure(e), width='stretch', key='cap_chart_'+e['id'],
+        chart(comparison_figure(e), width='stretch', key='cap_chart_'+e['id'],
                         config={'displayModeBar':False,'responsive':True})
         st.write(e['protocol'])
         table(['Model','WAPE (%)'],zip(e['models'],[f'{v:.2f}%' for v in e['wape']]))
@@ -152,9 +152,7 @@ def render_dataset_methodology(d):
 
 
 def render_research_methodology(m):
-    html('<ol class="cap-workflow-v2" aria-label="Capstone research workflow">'+''.join(
-        f'<li><span class="cap-stage-no">{i:02} →</span><strong>{escape(title)}</strong><p>{escape(detail)}</p></li>'
-        for i,(title,detail) in enumerate(m['workflow'],1))+'</ol>')
+    workflow([('Raw data','Identify the historical order-demand source and its target.'),('Data validation','Review dates, signed quantities and overlapping quality checks.'),('Data processing','Restrict the modeling window and aggregate weekly series.'),('Exploratory analysis','Inspect seasonal structure, variation and local differences.'),('Feature engineering','Use origin-available lags and shifted rolling features.'),('Forecasting','Fit the model families defined for each experiment.'),('Evaluation','Score later observations within matched chronological cohorts.'),('Decision support','Interpret errors, uncertainty and alerts with operational limits.')],label='Capstone research workflow')
     st.caption('Source: '+m['references']['workflow'])
     with st.expander('Feature engineering · using information available at the forecast origin', expanded=False):
         html('<div class="cap-features">'+''.join(card(*f) for f in m['features'])+'</div>')
@@ -169,17 +167,15 @@ def render_research_methodology(m):
 
 
 
+
 def advanced_table(headers, rows):
-    html('<div class="cap-evidence-scroll"><table class="cap-advanced-table"><thead><tr>'+''.join(
-        f'<th scope="col">{escape(h)}</th>' for h in headers)+'</tr></thead><tbody>'+''.join(
-        '<tr>'+''.join(f'<td>{escape(str(v))}</td>' for v in row)+'</tr>' for row in rows)+'</tbody></table></div>')
+    render_table(headers, rows, table_class="cap-advanced-table")
+
 
 
 def alert_outcomes(a):
     """Arithmetic from the published aggregate counts; no inferred time series."""
-    return {'captured':a['captured'], 'false_alerts':a['triggered']-a['captured'],
-            'missed':a['actual_high']-a['captured'],
-            'correct_non_alerts':a['observations']-a['triggered']-(a['actual_high']-a['captured'])}
+    return alert_confusion(a)
 
 
 def advanced_figures(a, selected=None, include_naive=True):
@@ -205,8 +201,10 @@ def advanced_figures(a, selected=None, include_naive=True):
         customdata=ci['warehouse_observations']+[ci['observations']],
         marker=dict(size=[11,11,11,11,14],color=[TEAL]*4+[NAVY],symbol=['circle']*4+['diamond']),
         hovertemplate='%{y}<br>Coverage: %{x:.2f}%<br>%{customdata} warehouse-weeks<extra></extra>'))
-    coverage.add_vline(x=ci['target'],line_dash='dash',line_color='#b1773c',line_width=1,
-                      annotation_text='90% target',annotation_position='top left')
+    coverage.add_vline(x=ci['target'],line_dash='dash',line_color='#b1773c',line_width=1)
+    coverage.add_annotation(x=ci['target'],xref='x',y=1.08,yref='paper',
+                            text=f"{ci['target']:g}% target",showarrow=False,
+                            xanchor='center',yanchor='bottom')
     coverage.update_layout(xaxis=dict(title='Observed coverage (%)',range=[0,118],tickvals=[0,25,50,75,100]),
                            yaxis=dict(autorange='reversed'),showlegend=False)
     outcomes=alert_outcomes(alerts)
@@ -246,21 +244,22 @@ def render_advanced_findings(d, manifest):
         st.subheader('A network score can hide local misses')
         w=a['warehouse'];st.caption(w['scope'])
         selected=st.multiselect('Warehouses',w['warehouses'],default=w['warehouses'],key='cap_advanced_warehouses')
-        naive=st.checkbox('Include verified naive benchmark',value=True,key='cap_advanced_naive')
+        naive=st.checkbox('Show naive benchmark in chart',value=True,key='cap_advanced_naive')
         if selected:
-            st.plotly_chart(advanced_figures(a,selected,naive)['warehouse'],width='stretch',key='cap_advanced_warehouse',config={'displayModeBar':False,'responsive':True})
+            chart(advanced_figures(a,selected,naive)['warehouse'],width='stretch',key='cap_advanced_warehouse',config={'displayModeBar':False,'responsive':True})
         else: st.caption('Select a warehouse to view its model comparison.')
-        st.write('Random Forest has lower WAPE than XGBoost at A and J; XGBoost has lower WAPE at C and S. At A, XGBoost also trails the naive benchmark. Model choice varies by warehouse.')
+        st.caption('The chart and evidence rows follow the warehouse selection. The study scope and network headline remain full-cohort references.')
+        st.write('Across the full reported comparison, Random Forest has lower WAPE than XGBoost at A and J; XGBoost has lower WAPE at C and S. At A, XGBoost also trails the naive benchmark. Model choice varies by warehouse.')
         with st.expander('Warehouse results and aggregation caveat'):
-            advanced_table(['Warehouse','Weeks','Naive','RF','XGBoost'],[(x,str(n),*[f'{w[k][i]:.2f}%' for k in ('Naive','Random Forest','XGBoost')]) for i,(x,n) in enumerate(zip(w['warehouses'],w['observations']))])
+            advanced_table(['Warehouse','Weeks','Naive','RF','XGBoost'],[(x,str(n),*[f'{w[k][i]:.2f}%' for k in ('Naive','Random Forest','XGBoost')]) for i,(x,n) in enumerate(zip(w['warehouses'],w['observations'])) if x in selected])
             st.write('Each row is warehouse-specific WAPE. The headline 12.48% score sums XGBoost warehouse forecasts before scoring total demand on 51 matched weeks. Errors can offset after aggregation. It is neither the mean of these percentages nor the same 207-observation cohort.')
         st.caption('Source: '+w['reference'])
     with first[1],st.container(border=True):
         html('<div class="cap-exhibit-tag">02 / FEATURE REMOVAL</div>')
         st.subheader('Annual demand history matters')
         ab=a['ablation'];st.caption(ab['scope'])
-        st.plotly_chart(advanced_figures(a)['ablation'],width='stretch',key='cap_advanced_ablation',config={'displayModeBar':False,'responsive':True})
-        st.write('Removing Lag-52 raises mean WAPE from 19.11% to 21.14%, a 2.03 percentage-point increase. Removing rolling features changes the mean only slightly. This is model sensitivity, not a causal effect on demand.')
+        chart(advanced_figures(a)['ablation'],width='stretch',key='cap_advanced_ablation',config={'displayModeBar':False,'responsive':True})
+        st.write(f'Removing Lag-52 raises mean WAPE from {ab["wape"][0]:.2f}% to {ab["wape"][1]:.2f}%, a {ab["wape"][1]-ab["wape"][0]:.2f} percentage-point increase. Removing rolling features changes the mean only slightly. This is model sensitivity, not a causal effect on demand.')
         with st.expander('Ablation evidence and SHAP publication status'):
             advanced_table(['XGBoost variant','Mean WAPE','Change (pp)'],[(v,f'{score:.2f}%',f'{score-ab["wape"][0]:+.2f}') for v,score in zip(ab['variants'],ab['wape'])])
             st.write('Differences are calculated from the published rounded scores. The mean is across 2014–2016 annual WAPE, not a pooled score. Earlier folds informed development; 2016 was reused.')
@@ -271,7 +270,7 @@ def render_advanced_findings(d, manifest):
         html('<div class="cap-exhibit-tag">03 / FORECAST UNCERTAINTY</div>')
         st.subheader('Average coverage hides uneven reliability')
         ci=a['interval'];st.caption(ci['scope'])
-        st.plotly_chart(advanced_figures(a)['interval'],width='stretch',key='cap_advanced_interval',config={'displayModeBar':False,'responsive':True})
+        chart(advanced_figures(a)['interval'],width='stretch',key='cap_advanced_interval',config={'displayModeBar':False,'responsive':True})
         st.write('The empirical intervals contain 188 of 207 observations (90.82%), close to the 90% target overall. Coverage is lower at A and C. A prediction interval expresses a range of plausible demand outcomes; coverage is not point-forecast accuracy.')
         with st.expander('Coverage, interval width and the separate quantile method'):
             advanced_table(['Warehouse','Weeks','Coverage'],[(x,str(n),f'{v:.2f}%') for x,n,v in zip(ci['warehouses'],ci['warehouse_observations'],ci['coverage'])]+[('Overall',str(ci['observations']),f'{ci["observed"]:.2f}%')])
@@ -284,7 +283,7 @@ def render_advanced_findings(d, manifest):
         alerts=a['alerts'];st.caption(alerts['scope'])
         cards=[('Actual high demand',f'{alerts["actual_high"]} / {alerts["observations"]}'),('Alerts triggered',str(alerts['triggered'])),('Recall',f'{alerts["recall"]:.0f}%'),('Precision',f'{alerts["precision"]:.2f}%')]
         html('<div class="cap-alert-kpis">'+''.join(f'<div class="cap-card"><small>{label}</small><b>{value}</b></div>' for label,value in cards)+'</div>')
-        st.plotly_chart(advanced_figures(a)['alerts'],width='stretch',key='cap_advanced_alerts',config={'displayModeBar':False,'responsive':True})
+        chart(advanced_figures(a)['alerts'],width='stretch',key='cap_advanced_alerts',config={'displayModeBar':False,'responsive':True})
         outcomes=alert_outcomes(alerts)
         st.write(f'All {outcomes["captured"]} high-demand weeks were captured, but {outcomes["false_alerts"]} alerts were false alarms. Alerting almost every week provides little discrimination and makes automatic operational escalation unreliable.')
         with st.expander('Alert arithmetic and threshold meaning'):
@@ -309,12 +308,7 @@ def render_capstone_summary():
     from navigation import navigate, WAREHOUSE_DESTINATIONS, RESEARCH_DESTINATIONS
     d, manifest = load_reporting()
     html(CSS)
-    html('''<div class="cap-hero"><div class="cap-overline">WAREHOUSE IQ / RUTGERS MITA CAPSTONE / FINAL SUMMARY</div>
-<h1>AI Warehouse Shipment Forecasting</h1>
-<div class="cap-subtitle">A Machine Learning Approach to Multi-Level Demand Forecasting and Supply Chain Planning</div>
-<p>A retrospective study of statistical and machine learning forecasts across total demand, warehouses, and product categories. The research asks where forecast accuracy, explanations, and uncertainty can support supply chain decisions.</p>
-<p><strong>Research objective:</strong> compare forecasting methods under matched chronological tests, assess reliability and external replication, and interpret the implications for operational planning.</p>
-<a href="https://github.com/hyuntaepark-gh/Ai-Warehouse-Shipment-Forecasting" target="_blank" rel="noopener noreferrer">View project on GitHub ↗</a></div>''')
+    html('<div class="cap-hero"><div class="cap-overline">WAREHOUSE IQ / CAPSTONE RESEARCH</div><h1>AI Warehouse Shipment Forecasting</h1><div class="cap-subtitle">Statistical and machine learning forecasts for historical order demand</div><p>Chronological experiments compare model accuracy, forecast horizons, explanations and uncertainty. The evidence supports planning review; realized staffing or cost savings were not measured.</p><a href="https://github.com/hyuntaepark-gh/Ai-Warehouse-Shipment-Forecasting" target="_blank" rel="noopener noreferrer">Research repository ↗</a></div>')
     html('<div class="cap-note"><strong>What is being forecast?</strong> The primary dataset records product order demand, used as a proxy for shipments. It does not verify physical shipment volume. All results below are retrospective.</div>')
 
     html('<nav class="portfolio-links" aria-label="On this page">'
@@ -323,7 +317,13 @@ def render_capstone_summary():
          '<a href="#cap-verified-results--with-the-task-attached">Model comparisons</a>'
          '<a href="#cap-research-limitations">Limitations</a></nav>')
 
-    section(1,'Research questions')
+    section(1,'Headline results · separate evaluation protocols')
+    html('<div class="cap-kpis">'+''.join(f'<div class="cap-card"><small>{label}</small><b>{value}</b><p>{scope}</p></div>' for value,label,scope in headline_cards(d))+'</div>')
+    st.caption('WAPE compares error with total absolute demand; lower is better. Interval coverage is a separate reliability measure. Compare models within the same experiment.')
+    facts=d['dataset']
+    facts_rows=[('Original records',f"{facts['original_records']:,}"),('Warehouses',str(facts['warehouses'])),('Products',f"{facts['products']:,}"),('Categories',str(facts['categories'])),('Modeling years',facts['period']),('Modeling rows',f"{facts['modeling_rows']:,}")]
+    html('<div class="cap-overview-facts">'+''.join(f'<span>{label} <strong>{value}</strong></span>' for label,value in facts_rows)+'</div>')
+    section(2,'Research questions')
     questions=[('Forecast performance','How do statistical and machine learning methods compare across forecast horizons and aggregation levels?'),
                ('Explainability','Which historical demand and seasonal features contribute to predictions?'),
                ('Reliability & uncertainty','How stable are errors over time, and how well do prediction intervals cover outcomes?'),
@@ -332,26 +332,8 @@ def render_capstone_summary():
     html('<div class="cap-questions">'+''.join(card(*q) for q in questions)+'</div>')
     st.caption('Source: academic presentation slide 3; Main report §1. The report groups these themes into three broader research questions.')
 
-    section(2,'Headline results · separate evaluation protocols')
-    experiments = {e['id']: e for e in d['experiments']}
-    def score(experiment, model):
-        e = experiments[experiment]
-        return f"{e['wape'][e['models'].index(model)]:.2f}%"
-
-    kpis=[(score('rolling','XGBoost'),'Rolling XGBoost WAPE','2016 · 51 matched total-demand weeks'),
-          (score('annual','TimesFM 3.0'),'Annual TimesFM 3.0 WAPE','2016 · fixed origin · 52 weeks'),
-          (score('m5','XGBoost'),'M5 XGBoost WAPE','Separate retail task · 10 stores'),
-          (f"{d['coverage']['observed']:.2f}%",'Observed interval coverage','90% target · 207 warehouse-weeks')]
-    html('<div class="cap-kpis">'+''.join(f'<div class="cap-card"><small>{label}</small><b>{value}</b><p>{scope}</p></div>' for value,label,scope in kpis)+'</div>')
-    st.caption('WAPE = Σ|forecast − actual| / Σ|actual| × 100. Lower is better. Coverage measures the share of observations inside an interval and is not an accuracy score.')
     section(3,'The study at a glance')
-    st.write('Historical Product Demand is the primary study dataset. Complete years form the core modeling window; weekly series support analysis at multiple levels.')
-    facts=d['dataset']
-    cards=[('Original records',f"{facts['original_records']:,}"),('Warehouses',str(facts['warehouses'])),
-           ('Products',f"{facts['products']:,}"),('Product categories',str(facts['categories'])),
-           ('Primary study period',facts['period']),('Core modeling rows',f"{facts['modeling_rows']:,}")]
-    html('<div class="cap-grid">'+''.join(f'<div class="cap-card"><small>{a}</small><b>{b}</b></div>' for a,b in cards)+'</div>')
-    st.caption('Source: Main report §3, Data and Preparation; academic presentation slides 4–5. Data credit: Felix Zhao, Historical Product Demand (Kaggle).')
+    st.caption('Historical Product Demand: Felix Zhao, Kaggle. Counts refer to the stated source or modeling population.')
     render_dataset_methodology(d)
 
     section(4,'From historical records to planning evidence')
@@ -384,12 +366,13 @@ def render_capstone_summary():
         margin=dict(l=20,r=20,t=30,b=35),font=dict(color=NAVY),
         yaxis=dict(title='Category-level WAPE (%)',range=[0,30],gridcolor='#e5ebf2'),
         xaxis=dict(title='Evaluation year',type='category'),legend=dict(orientation='h',y=1.14))
-    st.plotly_chart(fig,width='stretch',key='cap_chart_category',config={'displayModeBar':False,'responsive':True})
+    chart(fig,width='stretch',key='cap_chart_category',config={'displayModeBar':False,'responsive':True})
     table(['Evaluation','Seasonal Naive WAPE','XGBoost WAPE'],
           [(year,f'{sn:.2f}%',f'{x:.2f}%') for year,sn,x in zip(c['years'],c['Seasonal Naive'],c['XGBoost'])]+
           [('Mean of annual WAPE',f"{c['mean']['Seasonal Naive']:.2f}%",f"{c['mean']['XGBoost']:.2f}%")])
     st.write(c['protocol'])
     st.caption('Source: '+c['reference'])
+    st.caption('The annual values and reported mean retain the source precision. The displayed rounded annual values do not exactly reproduce the separately reported Seasonal Naive mean.')
     st.write('XGBoost improves on seasonal naive in 2014 and 2016, but performs worse in 2015. The three-year mean advantage is smaller than the favorable 2016 comparison suggests.')
 
     render_advanced_findings(d, manifest)

@@ -1,0 +1,657 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:warehouse-iq:capstone_summary:v1",
+  "title": "capstone summary public artifact version 1",
+  "type": "object",
+  "properties": {
+    "dataset": {
+      "type": "object",
+      "properties": {
+        "original_records": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "warehouses": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "products": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "categories": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "period": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "modeling_rows": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "original_records",
+        "warehouses",
+        "products",
+        "categories",
+        "period",
+        "modeling_rows"
+      ],
+      "additionalProperties": false
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "observed": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "warehouse_weeks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reference": {
+          "type": "string",
+          "maxLength": 20000
+        }
+      },
+      "required": [
+        "target",
+        "observed",
+        "warehouse_weeks",
+        "reference"
+      ],
+      "additionalProperties": false
+    },
+    "experiments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "scope": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "protocol": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "maxItems": 1000
+          },
+          "wape": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 1000
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "scope",
+          "protocol",
+          "reference",
+          "models",
+          "wape"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 4,
+      "minItems": 4
+    },
+    "category": {
+      "type": "object",
+      "properties": {
+        "years": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "maxItems": 1000
+        },
+        "Seasonal Naive": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 1000
+        },
+        "XGBoost": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 1000
+        },
+        "mean": {
+          "type": "object",
+          "properties": {
+            "Seasonal Naive": {
+              "type": "number"
+            },
+            "XGBoost": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "Seasonal Naive",
+            "XGBoost"
+          ],
+          "additionalProperties": false
+        },
+        "scope": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "protocol": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "reference": {
+          "type": "string",
+          "maxLength": 20000
+        }
+      },
+      "required": [
+        "years",
+        "Seasonal Naive",
+        "XGBoost",
+        "mean",
+        "scope",
+        "protocol",
+        "reference"
+      ],
+      "additionalProperties": false
+    },
+    "methodology": {
+      "type": "object",
+      "properties": {
+        "population": {
+          "type": "object",
+          "properties": {
+            "missing_dates": {
+              "type": "integer"
+            },
+            "dated_observations": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "missing_dates",
+            "dated_observations"
+          ],
+          "additionalProperties": false
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "maxItems": 1000
+        },
+        "preparation": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "check": {
+                    "type": "string",
+                    "maxLength": 20000
+                  },
+                  "counts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "type": "integer"
+                        },
+                        "population": {
+                          "type": "string",
+                          "maxLength": 20000
+                        }
+                      },
+                      "required": [
+                        "value",
+                        "population"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 1000
+                  },
+                  "decision": {
+                    "type": "string",
+                    "maxLength": 20000
+                  },
+                  "reference": {
+                    "type": "string",
+                    "maxLength": 20000
+                  }
+                },
+                "required": [
+                  "check",
+                  "counts",
+                  "decision",
+                  "reference"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "check": {
+                    "type": "string",
+                    "maxLength": 20000
+                  },
+                  "counts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "maxItems": 1000
+                  },
+                  "decision": {
+                    "type": "string",
+                    "maxLength": 20000
+                  },
+                  "reference": {
+                    "type": "string",
+                    "maxLength": 20000
+                  }
+                },
+                "required": [
+                  "check",
+                  "counts",
+                  "decision",
+                  "reference"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "maxItems": 1000
+        },
+        "workflow": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "maxItems": 1000
+          },
+          "maxItems": 1000
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "maxItems": 1000
+          },
+          "maxItems": 1000
+        },
+        "protocols": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "maxItems": 1000
+          },
+          "maxItems": 1000
+        },
+        "dataset_roles": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "maxItems": 1000
+          },
+          "maxItems": 1000
+        },
+        "references": {
+          "type": "object",
+          "properties": {
+            "population": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "workflow": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "features": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "evaluation": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "dataset_roles": {
+              "type": "string",
+              "maxLength": 20000
+            }
+          },
+          "required": [
+            "population",
+            "workflow",
+            "features",
+            "evaluation",
+            "dataset_roles"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "population",
+        "fields",
+        "preparation",
+        "workflow",
+        "features",
+        "protocols",
+        "dataset_roles",
+        "references"
+      ],
+      "additionalProperties": false
+    },
+    "advanced": {
+      "type": "object",
+      "properties": {
+        "warehouse": {
+          "type": "object",
+          "properties": {
+            "warehouses": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "maxItems": 1000
+            },
+            "observations": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 1000
+            },
+            "Naive": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 1000
+            },
+            "Random Forest": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 1000
+            },
+            "XGBoost": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 1000
+            },
+            "scope": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "reference": {
+              "type": "string",
+              "maxLength": 20000
+            }
+          },
+          "required": [
+            "warehouses",
+            "observations",
+            "Naive",
+            "Random Forest",
+            "XGBoost",
+            "scope",
+            "reference"
+          ],
+          "additionalProperties": false
+        },
+        "ablation": {
+          "type": "object",
+          "properties": {
+            "variants": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "maxItems": 1000
+            },
+            "wape": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 1000
+            },
+            "scope": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "reference": {
+              "type": "string",
+              "maxLength": 20000
+            }
+          },
+          "required": [
+            "variants",
+            "wape",
+            "scope",
+            "reference"
+          ],
+          "additionalProperties": false
+        },
+        "interval": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "type": "number"
+            },
+            "observed": {
+              "type": "number"
+            },
+            "covered": {
+              "type": "integer"
+            },
+            "observations": {
+              "type": "integer"
+            },
+            "warehouses": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "maxItems": 1000
+            },
+            "coverage": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 1000
+            },
+            "warehouse_observations": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 1000
+            },
+            "quantile_separate_observed": {
+              "type": "number"
+            },
+            "scope": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "reference": {
+              "type": "string",
+              "maxLength": 20000
+            }
+          },
+          "required": [
+            "target",
+            "observed",
+            "covered",
+            "observations",
+            "warehouses",
+            "coverage",
+            "warehouse_observations",
+            "quantile_separate_observed",
+            "scope",
+            "reference"
+          ],
+          "additionalProperties": false
+        },
+        "alerts": {
+          "type": "object",
+          "properties": {
+            "observations": {
+              "type": "integer"
+            },
+            "actual_high": {
+              "type": "integer"
+            },
+            "triggered": {
+              "type": "integer"
+            },
+            "captured": {
+              "type": "integer"
+            },
+            "recall": {
+              "type": "number"
+            },
+            "precision": {
+              "type": "number"
+            },
+            "scope": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "reference": {
+              "type": "string",
+              "maxLength": 20000
+            }
+          },
+          "required": [
+            "observations",
+            "actual_high",
+            "triggered",
+            "captured",
+            "recall",
+            "precision",
+            "scope",
+            "reference"
+          ],
+          "additionalProperties": false
+        },
+        "excluded_original_outputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "availability": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "restriction": {
+                "type": "string",
+                "maxLength": 20000
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "availability",
+              "restriction"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "warehouse",
+        "ablation",
+        "interval",
+        "alerts",
+        "excluded_original_outputs"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "dataset",
+    "coverage",
+    "experiments",
+    "category",
+    "methodology",
+    "advanced"
+  ],
+  "additionalProperties": false
+}
