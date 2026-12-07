@@ -1,0 +1,117 @@
+{
+  "base": "69ee4439e9a2c1cc1de2ed499c2846968818adfc",
+  "charts": [
+    {
+      "route": "Executive Overview",
+      "sha256": "516269fda5cd5b73bdfda2fdd645eaea905ec35d2413fee0990bc89ba56b3e2e"
+    },
+    {
+      "route": "Executive Overview",
+      "sha256": "391ce90caea5ce10cf9c994b24dd25877b318d38b3b6fd686b112b15244a66e2"
+    },
+    {
+      "route": "Executive Overview",
+      "sha256": "78e95bc62e9af71825d033b0dca6522f9563402e529c6f09db967d97643e3aaf"
+    },
+    {
+      "route": "Executive Overview",
+      "sha256": "c1a10aa06e0d10d90cad57227af6252875db48fbbf4dc2c7d642095488111bb7"
+    },
+    {
+      "route": "Executive Overview",
+      "sha256": "1470ef18d3822d1842784e37da5cefcb3b70601a145b6b18787aeb5bae334b24"
+    },
+    {
+      "route": "Executive Overview",
+      "sha256": "c1c4db753cb60138eedc52a494bcedcf169ae1637707a8c58cc33aec4bc1236c"
+    },
+    {
+      "route": "Executive Overview",
+      "sha256": "242c23b6f7169ef2d9723fc5bc7ea1f30d5e9e51f3d0575e48e9915b762d0b83"
+    },
+    {
+      "route": "Executive Overview",
+      "sha256": "62983783c34b4b467ea167a20c1234d39d736b2ac80cf549b995526dd27ad058"
+    },
+    {
+      "route": "Executive Overview",
+      "sha256": "ac5d9c60bad96682b8165e69f2f30fe2ccdfce5be78ff23cfcd9df98b6b1fbe2"
+    },
+    {
+      "route": "Historical Demand",
+      "sha256": "c716dc539eff4ebd77ebd75714c9df55df3bab5ae486b15d1b84e8e6457ef232"
+    },
+    {
+      "route": "Warehouse Analytics",
+      "sha256": "c1c4db753cb60138eedc52a494bcedcf169ae1637707a8c58cc33aec4bc1236c"
+    },
+    {
+      "route": "Warehouse Analytics",
+      "sha256": "c716dc539eff4ebd77ebd75714c9df55df3bab5ae486b15d1b84e8e6457ef232"
+    },
+    {
+      "route": "Model Comparison",
+      "sha256": "d94c310c215f3d0123790773de713d5c421e4dd32b3e6b13515fd3f945a1527d"
+    },
+    {
+      "route": "Model Comparison",
+      "sha256": "7d052518b91fce6783fee087184f29ec309ac8c172ebc70a3af6749b56f9a481"
+    },
+    {
+      "route": "Model Comparison",
+      "sha256": "1470ef18d3822d1842784e37da5cefcb3b70601a145b6b18787aeb5bae334b24"
+    },
+    {
+      "route": "Model Comparison",
+      "sha256": "504c83d5af2005e547600ac9bbf28810e61bee82c1e5b27ef97f5780cadcabc7"
+    },
+    {
+      "route": "Model Comparison",
+      "sha256": "78e95bc62e9af71825d033b0dca6522f9563402e529c6f09db967d97643e3aaf"
+    },
+    {
+      "route": "Future Forecasting",
+      "sha256": "516269fda5cd5b73bdfda2fdd645eaea905ec35d2413fee0990bc89ba56b3e2e"
+    },
+    {
+      "route": "Future Forecasting",
+      "sha256": "391ce90caea5ce10cf9c994b24dd25877b318d38b3b6fd686b112b15244a66e2"
+    },
+    {
+      "route": "Future Forecasting",
+      "sha256": "c1a10aa06e0d10d90cad57227af6252875db48fbbf4dc2c7d642095488111bb7"
+    },
+    {
+      "route": "Operational Insights",
+      "sha256": "ac5d9c60bad96682b8165e69f2f30fe2ccdfce5be78ff23cfcd9df98b6b1fbe2"
+    },
+    {
+      "route": "Operational Insights",
+      "sha256": "62983783c34b4b467ea167a20c1234d39d736b2ac80cf549b995526dd27ad058"
+    },
+    {
+      "route": "Model Validation",
+      "sha256": "1470ef18d3822d1842784e37da5cefcb3b70601a145b6b18787aeb5bae334b24"
+    },
+    {
+      "route": "Model Validation",
+      "sha256": "62983783c34b4b467ea167a20c1234d39d736b2ac80cf549b995526dd27ad058"
+    },
+    {
+      "route": "Model Validation",
+      "sha256": "242c23b6f7169ef2d9723fc5bc7ea1f30d5e9e51f3d0575e48e9915b762d0b83"
+    },
+    {
+      "route": "Model Validation",
+      "sha256": "ac5d9c60bad96682b8165e69f2f30fe2ccdfce5be78ff23cfcd9df98b6b1fbe2"
+    },
+    {
+      "route": "Data Foundation",
+      "sha256": "9eef419f3d7bf3b91d6e9a686e9fb6c8c6dc4acf75a2e509be7018b099765a0e"
+    },
+    {
+      "route": "Data Foundation",
+      "sha256": "bca2ab6b795283b1e6f05c0d1fbcea41fe7acffcefd9758ff32371db4edcbdbf"
+    }
+  ]
+}

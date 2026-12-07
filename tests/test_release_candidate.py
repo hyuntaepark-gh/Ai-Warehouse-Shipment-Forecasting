@@ -17,53 +17,24 @@ from verify_public_stage import ROOT, SOURCE_FILES, verify_source
 
 
 class ReleaseCandidateTests(unittest.TestCase):
-    def test_all_routes_remain_held_without_authorization(self):
+    def test_public_routes_render_without_private_authorization(self):
         app = AppTest.from_file(str(ROOT / "app.py"))
-        self.assertEqual(len(ROUTES), 13)
-        self.assertEqual(len(set(ROUTES)), 13)
-        flags = {"WIQ_RELEASE_MODE": "public", "RENDER": "true", "IS_PULL_REQUEST": "false",
-                 "RENDER_SERVICE_ID": "test-service-no-grant"}
-        with tempfile.TemporaryDirectory() as folder, patch.dict("os.environ", flags), \
-             patch("deployment.cfs_area_gate.SECRET_FILE", Path(folder) / "missing-secret") as secret, \
-             patch("deployment.cfs_area_gate.load_approved_cfs", wraps=load_approved_cfs) as gate:
-            self.assertFalse(secret.exists())
-            app.run(timeout=20)
-            for route in RESEARCH_ROUTES:
-                with self.subTest(route=route):
-                    app.sidebar.button(key="nav_" + route).click().run(timeout=20)
-                    self.assert_held(app, route)
-            app.sidebar.button(key="nav_warehouse_track").click().run(timeout=20)
-            for route in WAREHOUSE_ROUTES:
-                with self.subTest(route=route):
-                    app.sidebar.button(key="nav_" + route).click().run(timeout=20)
-                    self.assert_held(app, route)
-            self.assertEqual(gate.call_count, 1)
+        self.assertEqual(len(set(ROUTES)),13)
+        with patch("pandas.read_csv",side_effect=AssertionError("Private CSV must not load")):
+            app.run(timeout=30)
+            for route in ROUTES:
+                app.sidebar.button(key="nav_"+route).click().run(timeout=30)
+                self.assertFalse(app.exception,route)
+                self.assertEqual(app.title[0].value,LABELS[route])
+                self.assertFalse(app.get("download_button"))
+                if route in RESEARCH_ROUTES:self.assertFalse(app.get("plotly_chart"))
 
-    def assert_held(self, app, route):
-        self.assertFalse(app.exception)
-        self.assertEqual(app.title[0].value, LABELS[route])
-        self.assertTrue(app.subheader)
-        self.assertEqual(app.info[0].value, PUBLIC_HOLD)
-        for kind in ("plotly_chart", "download_button", "dataframe", "table", "metric"):
-            self.assertFalse(app.get(kind))
-
-    def test_only_data_foundation_dispatches_the_cfs_renderer(self):
-        app = AppTest.from_file(str(ROOT / "app.py"))
-        app.session_state["navigation"] = "Data Foundation"
-        fixture = {"test-only": b"fixture"}
-        with patch("deployment.cfs_area_gate.load_approved_cfs", return_value=fixture) as gate, \
-             patch("cfs_area_coverage.parse_coverage", return_value=({}, ())) as parse, \
-             patch("cfs_area_coverage.render_coverage") as render:
-            app.run(timeout=20)
-            self.assertFalse(app.exception)
-            parse.assert_called_once_with(fixture)
-            render.assert_called_once_with({}, ())
-            self.assertFalse(app.info)
-            self.assertIn("own publication clearance", app.caption[-1].value)
-            app.sidebar.button(key="nav_Historical Demand").click().run(timeout=20)
-            self.assert_held(app, "Historical Demand")
-            gate.assert_called_once()
-            render.assert_called_once()
+    def test_public_summaries_do_not_activate_independent_cfs_data(self):
+        app=AppTest.from_file(str(ROOT / "app.py"))
+        app.session_state["navigation"]="Data Foundation"
+        with patch("deployment.cfs_area_gate.load_approved_cfs") as gate,patch("cfs_area_coverage.render_coverage") as renderer:
+            app.run(timeout=30)
+            self.assertFalse(app.exception);gate.assert_not_called();renderer.assert_not_called()
 
     def test_conditional_decision_cannot_activate_the_plan(self):
         plan = cfs_area_plan()

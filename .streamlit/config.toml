@@ -10,3 +10,9 @@ address = "127.0.0.1"
 port = 8507
 headless = true
 enableStaticServing = false
+
+[client]
+showErrorDetails = "none"
+
+[browser]
+gatherUsageStats = false

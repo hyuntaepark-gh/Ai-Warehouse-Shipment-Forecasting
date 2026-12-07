@@ -1,16 +1,7 @@
-# Warehouse IQ navigation
+# Public research navigation
 
-The public branch exposes all 13 route labels in two groups. The original analytical renderers stay behind per-route publication gates. Data Foundation has a separate CFS Area Record Coverage gate for its exact two-file payload.
+The 13 stable route keys remain in `navigation.py`; visible groups are Capstone Research and Advanced Research. Native sidebar buttons and the validated `page` query parameter share one route state. Examples: `?page=overview`, `?page=demand-trends`, `?page=forecast-horizons`. Invalid/repeated identifiers safely select Overview. A query value is never used as a filename.
 
-| Original Warehouse Operations | Final Research |
-| --- | --- |
-| Overview | Research Overview |
-| Demand Trends | Forecast Horizons |
-| Warehouse Explorer | Numerical Stability |
-| Model Performance | Model Strategies |
-| Demand Outlook | Research Validation |
-| Planning Insights | |
-| Forecast Reliability | |
-| Data Foundation | |
+Sidebar selection and Overview links update the URL. Refresh and back/forward were validated locally. Filter widget state remains session-specific; shared URLs encode only the destination page. Native responsive sidebar controls are retained. Mobile capture verifies the menu is closed before checking content visibility.
 
-The sidebar remembers the last route in each group. Held routes show the publication status. The full research and validation tooling is maintained separately.
+Overview’s Complete research record is a depth selector within its existing route. Secondary selectors defer plotting; evidence expanders do not defer Python execution. All original pages remain accessible. See [platform architecture](RESEARCH_PLATFORM.md).

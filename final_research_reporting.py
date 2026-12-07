@@ -1,46 +1,17 @@
-"""Public advanced-research methodology; numerical publication gates remain closed."""
-import hashlib
-import json
+"""Public Advanced Research methodology; numerical results remain restricted."""
 from pathlib import Path
 from html import escape
 import streamlit as st
-from navigation import RESEARCH_ROUTES, LABELS, navigate
-from warehouse_reporting import STYLE, table, finding
-from capstone_summary import CSS, html
-
+from navigation import RESEARCH_ROUTES,LABELS,navigate
+from public_assets import load_public
+from research_ui import header,boundary,finding,evidence,html
 ASSETS=Path(__file__).resolve().parent/'public_reporting'
-FLOW_STYLE="""<style>
-.fr-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0;}
-.fr-context{background:white;border:1px solid #dce5ee;border-radius:9px;padding:17px;min-width:0;}
-.fr-context small{display:block;color:#617087;font-size:12px;margin-bottom:7px;}
-.fr-context strong{color:#182e4c;font-size:20px;overflow-wrap:anywhere;}
-.fr-flow{display:flex;gap:12px;margin:18px 0 26px;flex-wrap:wrap;counter-reset:stage;}
-.fr-stage{flex:1 1 145px;min-width:0;background:#edf5f6;border-top:3px solid #087f8c;border-radius:8px;padding:16px;counter-increment:stage;}
-.fr-stage::before{content:counter(stage,decimal-leading-zero);display:block;color:#087f8c;font-size:11px;font-weight:700;letter-spacing:.12em;margin-bottom:10px;}
-.fr-stage strong{display:block;color:#182e4c;font-size:14px;margin-bottom:7px;}
-.fr-stage p{font-size:12px;color:#526278;line-height:1.65;margin:0;}
-@media(max-width:600px){.fr-cards{grid-template-columns:1fr;}.fr-stage{flex-basis:100%;}}
-</style>"""
-
-def load_final_methods():
-    manifest=json.loads((ASSETS/'manifest.json').read_bytes())
-    pin=next(p for p in manifest['assets'] if p['path']=='final_research_methods.json')
-    if pin.get('publication_status')!='cleared_authored_methodology':
-        raise ValueError('Final Research methodology is not cleared.')
-    content=(ASSETS/pin['path']).read_bytes()
-    if hashlib.sha256(content).hexdigest()!=pin['sha256']:
-        raise ValueError('Final Research methodology integrity mismatch.')
-    data=json.loads(content)
-    if data.get('schema_version')!=1 or data.get('publication_status')!='cleared_authored_methodology':
-        raise ValueError('Unsupported or uncleared Final Research methodology.')
-    if set(data['pages'])!=set(RESEARCH_ROUTES):
-        raise ValueError('Incomplete Final Research page registry.')
-    return data
+def load_final_methods():return load_public('final_research_methods.json',ASSETS)[0]
 
 def selected_rows(route,rows,dataset,horizon,protocol):
     if route=='Forecast Horizons':
         return [{'Setting':'Dataset','Selected design':dataset},
-            {'Setting':'Forecast distance','Selected design':f'{horizon} week(s); supported saved horizon'},
+            {'Setting':'Forecast distance','Selected design':f'{horizon} {"week" if horizon==1 else "weeks"}; supported saved horizon'},
             {'Setting':'DirectRidge','Selected design':'Predict horizon target from origin-available information'},
             {'Setting':'RecursiveRidge','Selected design':'Advance one step at a time using earlier predictions'},
             {'Setting':'Matched population','Selected design':'complete_all_origins within this dataset/horizon; exact counts withheld'},
@@ -56,42 +27,41 @@ def selected_rows(route,rows,dataset,horizon,protocol):
     return rows
 
 def render_final_research(route):
-    if route not in RESEARCH_ROUTES:raise ValueError('Unknown Final Research route.')
+    if route not in RESEARCH_ROUTES:raise ValueError('Unknown Advanced Research route')
     data=load_final_methods();page=data['pages'][route]
-    html(CSS);html(STYLE);html(FLOW_STYLE)
-    with st.container(key='fr_report'):
-        st.caption('WAREHOUSE IQ / FINAL RESEARCH / '+page['kicker'])
-        st.title(LABELS[route]);st.write(page['objective'])
-        st.button('Back to Capstone Summary',key='fr_back_'+route,on_click=navigate,args=('Executive Overview',))
-        html('<div class="ops-context"><strong>Experimental context.</strong> '+escape(page['context'])+'</div>')
-        html('<div class="fr-cards">'+''.join('<article class="fr-context"><small>'+escape(k)+'</small><strong>'+escape(v)+'</strong></article>' for k,v in page['cards'])+'</div>')
-        st.info('Methodology is available. Numerical exhibits await source-specific publication clearance.')
-        dataset=st.selectbox('Dataset context',tuple(data['datasets']),key='fr_dataset_'+route)
-        st.caption(data['datasets'][dataset])
-        horizon=52;protocol='V3'
-        if route in ('Forecast Horizons','Numerical Stability'):
-            horizon=st.selectbox('Forecast horizon · weeks',(1,4,12,26,52),index=4,key='fr_horizon_'+route)
-            st.caption(f'Selected design: {dataset} · {horizon} weeks. This control explains a saved configuration; it does not reveal a withheld score.')
-        if route=='Model Strategies':
-            protocol=st.radio('Experimental protocol',('V3','R16'),horizontal=True,key='fr_protocol')
-        if route=='Research Validation':
-            family=st.radio('Inference family',('V3','R19'),horizontal=True,key='fr_family')
-            block=st.radio('Block length · disjoint origins',(2,4),horizontal=True,key='fr_block')
-            st.caption(f'{family} · block {block}: '+('primary family with Holm-adjusted p-values, when estimable.' if block==2 else 'sensitivity analysis; no primary Holm p-value is assigned to this block.'))
-        st.subheader('Research workflow' if route=='Research Overview' else 'Experimental design')
-        html('<div class="fr-flow" role="list" aria-label="Research protocol schematic">'+''.join('<article class="fr-stage" role="listitem"><strong>'+escape(k)+'</strong><p>'+escape(v)+'</p></article>' for k,v in page['flow'])+'</div>')
-        st.caption('Authored methodology schematic · no measured values or implied performance ranking.')
+    header(LABELS[route],page['objective'],advanced=True)
+    boundary(page['context'])
+    cols=st.columns(2)
+    with cols[0]:dataset=st.selectbox('Dataset context',tuple(data['datasets']),key='fr_dataset_'+route)
+    horizon=52;protocol='V3';family='V3';block=2;configuration=None
+    with cols[1]:
+        if route in ('Forecast Horizons','Numerical Stability'):horizon=st.selectbox('Forecast horizon · weeks',(1,4,12,26,52),index=4,key='fr_horizon_'+route)
+        elif route=='Model Strategies':protocol=st.radio('Experimental protocol',('V3','R16'),horizontal=True,key='fr_protocol')
+        elif route=='Research Validation':family=st.radio('Inference family',('V3','R19'),horizontal=True,key='fr_family')
+    if route=='Numerical Stability':
+        configurations=[r['Configuration'] for item in page['tables'] for r in item['rows'] if 'Configuration' in r]
+        if configurations:configuration=st.selectbox('Saved preprocessing configuration',configurations,key='fr_configuration')
+    if route=='Research Validation':block=st.radio('Block length · disjoint origins',(2,4),horizontal=True,key='fr_block')
+    st.caption(data['datasets'][dataset])
+    stages=page['flow']
+    if route=='Forecast Horizons':stages=[('Freeze '+dataset+' origin','Use only origin-available information.'),(f'Direct: {horizon}-week target','Use the saved horizon-specific design.'),(f'Recursive: {horizon} '+('step' if horizon==1 else 'steps'),'Feed prior predictions into later lag inputs.'),('Match the evaluation','Retain dataset/horizon-specific complete cases.')]
+    elif route=='Numerical Stability':stages=[('Select '+dataset+' / '+str(horizon)+(' week' if horizon==1 else ' weeks'),'Keep origins and cohort fixed.'),('Preprocessing: '+(configuration or 'saved method'),'Follow the recorded transformation, scaling and regularization.'),('Propagate predictions','Inspect recursive feedback and inverse transformations.'),('Verify before scoring','Require finite values and matched cases; no improvement is assumed.')]
+    elif route=='Model Strategies':stages=[('Freeze '+dataset+' / '+protocol,'Keep this protocol separate from other comparison families.'),('Form eligible candidates','V3 fixed/blended references.' if protocol=='V3' else 'R16 adapted meta-models require eligible development windows.'),('Select before scoring','Use development evidence; avoid hindsight selection.'),('Evaluate the saved cohort','Pooled WAPE and mean-origin WAPE are distinct quantities.')]
+    elif route=='Research Validation':stages=[('Select '+dataset+' / '+family,'Preserve the original comparison family.'),('Pair disjoint origins','Resample matched origin blocks, not arbitrary weekly points.'),('Primary block 2' if block==2 else 'Sensitivity block 4','Holm adjustment where estimable.' if block==2 else 'No primary Holm p-value is assigned.'),('Separate evidence claims','Saved-artifact review, replay, reproduction and prospective validation differ.')]
+    st.subheader('Research framework' if route=='Research Overview' else 'Selected method')
+    html('<ol class="fr-flow" aria-label="Authored methodology; no measured performance">'+''.join('<li class="fr-stage"><strong>'+escape(k)+'</strong><p>'+escape(v)+'</p></li>' for k,v in stages)+'</ol>')
+    st.caption('Conceptual method diagram · no empirical scores or implied ranking')
+    finding(page['interpretation'])
+    st.markdown('**Research limitation:** '+page['limitations'])
+    with st.expander('Method definitions, configurations and exact sources'):
+        st.caption('Public method scope: '+' · '.join(k+': '+v for k,v in page['cards']))
         for item in page['tables']:
-            st.subheader(item['title'])
             rows=selected_rows(route,item['rows'],dataset,horizon,protocol) if not item['rows'] else item['rows']
-            table(rows,item['source'])
-            st.caption('Asset '+item['id']+' · verified methodology · cleared authored explanation')
-        st.subheader('Research interpretation');finding(page['interpretation'])
-        st.subheader('Research limitations');st.write(page['limitations'])
-        with st.expander('Numerical evidence awaiting publication clearance',expanded=False):
-            table([{'Withheld result':x,'Publication status':'Pending source-specific clearance; excluded from public package'} for x in page['withheld']], 'Existing Final Research distribution register; docs/FINAL_RESEARCH_DATA_MANIFEST.md')
-            st.write('Original CSVs, score derivatives, inference values and original figures are excluded. Local review does not confer public distribution rights. The approved CFS package is a separate integration item.')
-        with st.expander('Research source references and reporting provenance'):
-            for ref in page['sources']:st.write('• '+ref)
-            st.caption('All displayed figures are methodology diagrams. Public performance charts: 0. Source references identify provenance; private files are not browser dependencies.')
-            st.caption('Publication basis: '+data['authorization_basis'])
+            evidence(rows,item['source'],item['title'],expanded=True)
+            st.caption('Asset '+item['id']+' · authored methodology')
+        for source in page['sources']:st.caption(source)
+    with st.expander('Restricted numerical evidence register'):
+        evidence([{'Withheld result':x,'Status':'Restricted; source-specific publication clearance required'} for x in page['withheld']],'Existing research distribution register','Exact excluded result references',expanded=True)
+        st.write('Restriction does not imply the research is incomplete or unsuccessful. Scores, empirical horizon curves, inference values, private files and original figures are not loaded by these pages.')
+        st.caption(data['authorization_basis'])
+    st.button('Back to Capstone Overview',key='fr_back_'+route,on_click=navigate,args=('Executive Overview',))
