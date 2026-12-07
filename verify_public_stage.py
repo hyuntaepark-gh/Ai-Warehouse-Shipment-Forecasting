@@ -132,6 +132,7 @@ SOURCE_FILES = frozenset({
     'reporting_intro.py',
     'reports/platform_enhancement_report.md',
     'reports/final_release_readiness_report.md',
+    'reports/production_release_report.md',
     'requirements.txt',
     'research_overview.py',
     'research_overview_data.py',

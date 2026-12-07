@@ -1,6 +1,6 @@
 # Local preview and Render deployment
 
-The existing service URL remains `https://ai-warehouse-shipment-forecasting.onrender.com/`. This change is local and uncommitted; no Render configuration, service or paid infrastructure has been changed remotely. Do not assume that the URL serves this working tree.
+The existing service URL remains `https://ai-warehouse-shipment-forecasting.onrender.com/`. The [production release report](../reports/production_release_report.md) records the actual release attempt and recovery status. No Render service setting or paid infrastructure was changed by the release agent. Do not infer the deployed revision from this source tree.
 
 ## Public runtime
 

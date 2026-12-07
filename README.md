@@ -4,7 +4,7 @@ Warehouse IQ presents a Rutgers MITA Capstone on historical product order demand
 
 [Existing live demo](https://ai-warehouse-shipment-forecasting.onrender.com/) · [Research repository](https://github.com/hyuntaepark-gh/Ai-Warehouse-Shipment-Forecasting) · [Final independent audit](reports/final_release_readiness_report.md) · [Enhancement report](reports/platform_enhancement_report.md)
 
-The live URL is preserved. This local enhancement does not change the hosted service; the demo may show an earlier revision.
+The live URL is preserved. See the [production release report](reports/production_release_report.md) for the attempted deployment, production failure, rollback and required recovery checks. Local validation does not establish the hosted revision.
 
 ## Motivation and objectives
 
