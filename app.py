@@ -3,10 +3,10 @@ import logging
 import streamlit as st
 from navigation import render_navigation,RESEARCH_ROUTES,LABELS
 from public_assets import PublicReportUnavailable
-from research_ui import apply_theme,header,about
+from research_ui import apply_theme,header,about,PROJECT_NAME,LOGO
 
 def main():
-    st.set_page_config(page_title="Warehouse IQ · Research",page_icon="📦",layout="wide")
+    st.set_page_config(page_title=PROJECT_NAME,page_icon=str(LOGO),layout="wide")
     apply_theme();route=render_navigation()
     with st.container(key='research_workspace'):
         try:

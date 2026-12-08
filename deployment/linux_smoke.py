@@ -79,7 +79,7 @@ def navigation_check():
         for route in ROUTES:
             started=time.perf_counter();app.sidebar.button(key='nav_'+route).click().run(timeout=60)
             assert not app.exception,route
-            assert app.title[0].value==LABELS[route]
+            assert app.title[0].value==('AI Warehouse Shipment Forecasting' if route=='Executive Overview' else LABELS[route])
             assert not app.get('download_button')
             if route in RESEARCH_ROUTES:assert not app.get('plotly_chart') and not app.metric
             rows.append({'route':route,'charts':len(app.get('plotly_chart')),'tables':sum('<table' in x.value for x in app.markdown),'elapsed_ms':round((time.perf_counter()-started)*1000,2)})

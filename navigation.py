@@ -61,11 +61,12 @@ def render_navigation():
     if st.session_state.get("navigation") not in ROUTES:st.session_state["navigation"]=WAREHOUSE_HOME
     current=st.session_state["navigation"]
     with st.sidebar, st.container(key='research_navigation'):
-        st.markdown("### Warehouse IQ")
-        st.caption("Forecasting research")
+        from research_ui import brand,html
+        brand()
         for heading,items in (("Capstone Research",WAREHOUSE_DESTINATIONS),("Advanced Research",RESEARCH_DESTINATIONS)):
-            st.markdown("**"+heading+"**")
+            html('<div class="rq-nav-heading">'+heading+'</div>')
             for item in items:
-                st.button(item.label,key="nav_"+item.route,width="stretch",type="primary" if item.route==current else "tertiary",on_click=navigate,args=(item.route,))
-        st.caption("Current page: "+LABELS[current])
+                with st.container(key="navrow_"+SLUGS[item.route]):
+                    st.button(item.label,key="nav_"+item.route,width="stretch",type="primary" if item.route==current else "tertiary",on_click=navigate,args=(item.route,),help=item.label+" · "+heading)
+        html('<div class="rq-nav-current">Current page: '+LABELS[current]+'</div>')
     return current
