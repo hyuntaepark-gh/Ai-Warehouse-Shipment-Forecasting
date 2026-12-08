@@ -1,10 +1,13 @@
-# Warehouse IQ — Forecasting Research
+# AI Warehouse Shipment Forecasting
+
+**Supply Chain Forecasting & Decision Intelligence**
+Capstone & Advanced Research Platform
 
 A Streamlit research platform for historical warehouse order-demand forecasting and a separate advanced retail-forecasting extension. Start with the main findings, then select the experiment, warehouse or methodological detail you want to inspect.
 
-[Existing live application](https://ai-warehouse-shipment-forecasting.onrender.com/) · [Repository](https://github.com/hyuntaepark-gh/Ai-Warehouse-Shipment-Forecasting) · [Refinement report](reports/research_dashboard_refinement_report.md)
+[Existing live application](https://ai-warehouse-shipment-forecasting.onrender.com/) · [Repository](https://github.com/hyuntaepark-gh/Ai-Warehouse-Shipment-Forecasting) · [Professional UI/UX 2.0 report](reports/professional_ui_v2_report.md)
 
-**Release status:** this redesign is prepared on `enhancement/research-ux-refinement` for GitHub review. The public service was restored after the previous failed release. Its current deployed SHA and error logs have not been verified for this redesign. No new production release is claimed.
+**Release status:** this redesign is prepared on `enhancement/professional-ui-v2` for GitHub review. The public service was restored after the previous failed release. Its current deployed SHA and error logs have not been verified for this redesign. No new production release is claimed.
 
 ![Actual local redesigned Overview](docs/images/research-overview.jpg)
 
@@ -63,20 +66,21 @@ Python 3.12.10, Streamlit, Plotly, pandas and NumPy. No new dependency was added
 ```text
 app.py                       Public-only dispatcher
 navigation.py                13 routes, sidebar and validated direct links
-research_ui.py               Tokens, KPIs, charts, tables, disclosure and safe release identity
+research_ui.py               Workspace tokens, original icons, KPIs, charts, sortable tables and disclosure
+assets/brand-mark.svg         Original warehouse / forecast vector logo and favicon
 public_assets.py             Frozen hashes, public contracts and public-only cache
 capstone_summary.py          Executive view and complete Capstone record
 warehouse_reporting.py       Seven selectable analytical pages
 final_research_reporting.py   Five Advanced Research method pages
 public_reporting/            Three original payloads and frozen manifest
-verify_public_stage.py       Explicit source and 14-file runtime inventories
+verify_public_stage.py       Explicit source and 15-file runtime inventories
 run_dashboard.py             Local/preview/Render port launcher
 deployment/                  Preserved gates, Linux constraints and smoke checks
 tests/                       Gate, artifact, routing, UI and data-fingerprint regressions
 reports/                     Release history and current refinement evidence
 ```
 
-Original analytical modules remain in source for provenance and separately governed research. They are not imported by the active public entry point or copied into the 14-file production stage. The previous unreachable dispatcher tail was removed; its research implementations remain preserved in their original modules and Git history.
+Original analytical modules remain in source for provenance and separately governed research. They are not imported by the active public entry point or copied into the 15-file production stage. The previous unreachable dispatcher tail was removed; its research implementations remain preserved in their original modules and Git history.
 
 ## Local installation and validation
 
@@ -98,7 +102,7 @@ python verify_public_stage.py --stage .render-preview
 python .render-preview/run_dashboard.py local
 ```
 
-The stage destination must be new. Known virtual-environment/cache/preview directories are excluded; unknown ordinary source entries and linked entries fail. Production copies 14 explicit files, including all four exact public JSON assets. No private inputs, old analytical readers, tests, documentation or screenshot enters that runtime.
+The stage destination must be new. Known virtual-environment/cache/preview directories are excluded; unknown ordinary source entries and linked entries fail. Production copies 15 explicit files, including all four exact public JSON assets. No private inputs, old analytical readers, tests, documentation or screenshot enters that runtime.
 
 For a Docker-capable environment:
 
@@ -112,12 +116,14 @@ The report distinguishes the emulated Linux validation actually executed from an
 
 ## Disclosure, reproducibility and deployment
 
-The app reproduces approved reporting views; it does not reproduce the entire research by retraining. Raw records, dated targets/predictions/intervals, private notebooks, original exports, SHAP magnitudes and restricted advanced empirical outputs are excluded. No browser downloads or static-file serving are enabled. Existing independent CFS/service/commit approval requirements are unchanged.
+The light workspace and dark navigation rail use local system fonts and original vector icons. Full dark appearance is not implemented; no custom theme toggle is provided.
+
+The app reproduces approved reporting views; it does not reproduce the entire research by retraining. Raw records, dated targets/predictions/intervals, private notebooks, original exports, SHAP magnitudes and restricted advanced empirical outputs are excluded. Evidence tables support local row ordering without export. No browser downloads or static-file serving are enabled. Existing independent CFS/service/commit approval requirements are unchanged.
 
 The source scan is not a historical secret/distribution certification. Reachable repository history needs owner review before expanding distribution. Full research-environment/checkpoint reproduction, prospective operational validation and interval-width/threshold sensitivity remain limitations.
 
 `render.yaml` is unchanged. Its declarations do not prove the settings of an existing Render service. Authenticated logs and deployed-commit verification are deferred until release preparation; the earlier production failure’s exact cause remains unknown. About this research displays only a validated supplied source SHA and public manifest fingerprint; unavailable revision metadata is stated explicitly.
 
-Do not merge or deploy this branch without review and approval. See the [current refinement report](reports/research_dashboard_refinement_report.md) and [previous release/recovery record](reports/production_release_report.md).
+Do not merge or deploy this branch without review and approval. See the [Professional UI/UX 2.0 report](reports/professional_ui_v2_report.md) and [previous release/recovery record](reports/production_release_report.md).
 
 Attribution: [Historical Product Demand / Felix Zhao](https://www.kaggle.com/datasets/felixzhao/productdemandforecasting), [M5](https://www.kaggle.com/competitions/m5-forecasting-accuracy), [Favorita](https://www.kaggle.com/competitions/store-sales-time-series-forecasting). Original project: Rutgers MITA Capstone; no dataset-owner endorsement is implied.

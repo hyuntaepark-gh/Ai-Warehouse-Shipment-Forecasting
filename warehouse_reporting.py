@@ -27,7 +27,7 @@ def load_operations_reporting():
     return d,op,manifest
 
 
-from research_ui import WAREHOUSE_COLORS,MODEL_COLORS,metrics,finding,evidence,plot as shared_plot,figure,header,boundary
+from research_ui import WAREHOUSE_COLORS,MODEL_COLORS,metrics,finding,evidence,plot as shared_plot,figure,header,boundary,method_flow
 
 def table(rows,source,label='Evidence table'): evidence(rows,source,label)
 def plot(fig,key): shared_plot(fig,'ops_'+key)
@@ -53,7 +53,7 @@ def category_figure(d):
 
 
 def category_report(d,key):
-    st.subheader('Category forecasting across years')
+    st.header('Category forecasting across years')
     st.caption(d['category']['scope'])
     plot(category_figure(d),key)
     table([{'Year':y,'Seasonal Naive WAPE (%)':sn,'XGBoost WAPE (%)':x} for y,sn,x in zip(d['category']['years'],d['category']['Seasonal Naive'],d['category']['XGBoost'])],d['category']['reference'])
@@ -62,7 +62,7 @@ def category_report(d,key):
 
 def experiment(d,id,key):
     e=next(x for x in d['experiments'] if x['id']==id)
-    st.subheader(e['title']);st.caption(e['scope']);plot(comparison_figure(e),key)
+    st.header(e['title']);st.caption(e['scope']);plot(comparison_figure(e),key)
     table([{'Model':m,'WAPE (%)':v} for m,v in zip(e['models'],e['wape'])],e['reference'])
     st.write(e['protocol'])
 
@@ -79,7 +79,7 @@ def score_report(op,id,metric,key):
 
 
 def annual_robustness(op,key):
-    st.subheader('Earlier annual origins · development evidence')
+    st.header('Earlier annual origins · development evidence')
     fig=go.Figure(); rows=op['metric_tables']['yearly']
     for model,color in [('TimesFM 3.0',TEAL),('ETS',NAVY),('Seasonal Naive',MUTED)]:
         selected=sorted([x for x in rows if x['Model']==model],key=lambda x:x['Year'])
@@ -95,7 +95,7 @@ def annual_robustness(op,key):
 
 def intervals(d,key):
     a=d['advanced'];ci=a['interval']
-    st.subheader('Empirical prediction-interval reliability')
+    st.header('Empirical prediction-interval reliability')
     st.caption(ci['scope']);plot(advanced_figures(a)['interval'],key)
     table([{'Warehouse':w,'Warehouse-weeks':n,'Coverage (%)':v} for w,n,v in zip(ci['warehouses'],ci['warehouse_observations'],ci['coverage'])]+[{'Warehouse':'Overall','Warehouse-weeks':ci['observations'],'Coverage (%)':ci['observed']}],ci['reference'])
     finding('188 / 207 outcomes fall inside the empirical intervals, giving 90.82% coverage against a 90% target. A and C fall below target. Coverage measures containment, not point accuracy; wider intervals may be less precise for planning.')
@@ -104,7 +104,7 @@ def intervals(d,key):
 
 def alerts(d,key):
     a=d['advanced'];e=a['alerts'];out=alert_outcomes(e)
-    st.subheader('High-demand alerts · sensitivity versus selectivity')
+    st.header('High-demand alerts · sensitivity versus selectivity')
     st.caption(e['scope']);plot(advanced_figures(a)['alerts'],key)
     table([{'Outcome':k.replace('_',' '),'Warehouse-weeks':v} for k,v in out.items()],e['reference']+'; false alerts / non-alerts are arithmetic from published counts.')
     finding('Recall is 100%, yet precision is 11.88%: 24 actual high-demand warehouse-weeks were captured among 202 alerts. The 178 false alarms make automatic operational escalation unreliable.')
@@ -119,7 +119,7 @@ def demand_trends(d,op):
     v=op['volatility'];season=op['seasonality']
     selected=st.multiselect('Warehouses in the EDA comparison',v['warehouses'],default=v['warehouses'],key='ops_trend_warehouses')
     metrics([('Study years','2012–2016','Complete modeling years'),('STL seasonal strength',f"{season['stl_strength']:.3f}",'Pre-2016 training series'),('Lag-52 correlation',f"{season['lag52_autocorrelation']:.6f}",'Training diagnostic; not accuracy')])
-    st.subheader('Relative weekly-demand variability')
+    st.header('Relative weekly-demand variability')
     st.caption('Selected warehouses only · complete 2012–2016 modeling population; distinct from lag-model training rows.')
     if selected:
         plot(cv_figure(op,selected),'trends_cv')
@@ -139,12 +139,12 @@ def warehouse_explorer(d,op):
     view=st.selectbox('Warehouse analysis',('Forecast accuracy','Demand variability'),key='ops_warehouse_view')
     if not selected:st.info('Select at least one warehouse. No selected rows.');return
     if view=='Forecast accuracy':
-        st.subheader('Warehouse-specific model errors');st.caption(w['scope'])
+        st.header('Warehouse-specific model errors');st.caption(w['scope'])
         naive=st.checkbox('Show naive benchmark in chart',value=True,key='ops_explorer_naive')
         plot(advanced_figures(d['advanced'],selected,naive)['warehouse'],'warehouse_accuracy')
         table([{'Warehouse':x,'Weeks':w['observations'][w['warehouses'].index(x)],**{model+' WAPE (%)':w[model][w['warehouses'].index(x)] for model in ('Naive','Random Forest','XGBoost')}} for x in selected],w['reference'])
     else:
-        st.subheader('Relative demand variability');plot(cv_figure(op,selected),'warehouse_cv');v=op['volatility']
+        st.header('Relative demand variability');plot(cv_figure(op,selected),'warehouse_cv');v=op['volatility']
         table([{'Warehouse':x,'Weekly-demand CV':v['cv'][v['warehouses'].index(x)]} for x in selected],v['reference'])
     finding('Across the full reported comparison, Random Forest has lower local error at A/J and XGBoost at C/S. Network aggregation can offset local errors. Warehouse demand and variability do not measure capacity or productivity.')
 
@@ -164,7 +164,7 @@ def model_performance(d,op):
         if metric=='WAPE (%)':st.caption(f"Error reduction: {baseline[metric]-best[metric]:.2f} percentage points. Relative reduction uses the baseline denominator; neither measures cost savings.")
     else:st.caption('This supporting view has its own population. Selected-experiment KPIs are omitted; its metric is the stated WAPE.')
     if view=='Selected experiment':
-        st.subheader(titles[setting]);st.caption(e['scope'])
+        st.header(titles[setting]);st.caption(e['scope'])
         st.caption({'rolling':'Weekly origins; earlier observed outcomes update lag inputs.','annual':'One end-2015 origin; no weekly actual-demand refresh.','m5':'Separate retail sales holdout; earlier observed sales update inputs.','recursive':'One origin; predicted outcomes feed later inputs; three eligible warehouses.'}[setting])
         if setting in ('rolling','annual'):score_report(op,setting,metric,'performance_'+setting)
         else:plot(comparison_figure(e),'performance_'+setting);table(rows,e['reference'])
@@ -183,7 +183,7 @@ def demand_outlook(d,op):
     experiment(d,selected,'outlook_'+selected)
     finding('Recursive XGBoost WAPE 59.39% and seasonal naive 70.62% use a separate three-warehouse cohort. They cannot be ranked against the 51-week rolling network result. Dated actual/predicted traces and interval arrays remain restricted.')
     with st.expander('Information available at each origin'):horizon_flow()
-    st.subheader('Archived outlook · no current predictions')
+    st.header('Archived outlook · no current predictions')
     st.caption('Origin '+op['archive']['origin']+' · '+op['archive']['start']+' to '+op['archive']['end'])
     table([op['archive']],op['sources']['archive'])
     st.write('Saved 2017 quantities and thresholds are private. Sparse later observations do not establish complete projected-period accuracy.')
@@ -208,7 +208,7 @@ def planning_insights(d,op):
 
 def forecast_reliability(d,op):
     ci=d['advanced']['interval'];metrics([('Empirical coverage',f"{ci['observed']:.2f}%",'188 of 207 outcomes'),('Nominal target',f"{ci['target']:g}%",'Calibrated on 2015 errors'),('Lowest warehouse coverage',f"{min(ci['coverage']):.2f}%",'Warehouse A; not point accuracy')])
-    finding('A and C fall below the 90% nominal interval target. Wide intervals can improve containment while reducing planning precision. Future calibration is unverified; alert precision remains11.88%.')
+    finding('A and C fall below the 90% nominal interval target. Wide intervals can improve containment while reducing planning precision. Future calibration is unverified; alert precision remains 11.88%.')
     view=st.selectbox('Reliability evidence',('Prediction intervals','Category backtests','Feature sensitivity','Alert performance'),key='ops_reliability_view')
     if view=='Prediction intervals':intervals(d,'reliability_intervals')
     elif view=='Category backtests':category_report(d,'reliability_category')
@@ -222,27 +222,27 @@ def complete_data_foundation(d,op):
     metrics([('Original records',f'{facts["original_records"]:,}'),('Dated observations',f'{pop["dated_observations"]:,}'),('Core modeling rows',f'{facts["modeling_rows"]:,}')])
     left,right=st.columns(2)
     with left:
-        st.subheader('From raw records to the modeling population')
+        st.header('From raw records to the modeling population')
         labels=['Original records','Usable dates','2012–2016 model rows'];values=[facts['original_records'],pop['dated_observations'],facts['modeling_rows']]
         fig=go.Figure(go.Bar(y=labels,x=values,orientation='h',marker_color=[MUTED,NAVY,TEAL],text=[f'{v:,}' for v in values],textposition='outside',cliponaxis=False))
         fig.update_layout(xaxis=dict(title='Records',range=[0,max(values)*1.45]),yaxis=dict(autorange='reversed'));plot(style(fig),'foundation_population')
         table([{'Population':a,'Records':b} for a,b in zip(labels,values)],m['references']['population'])
     with right:
-        st.subheader('Raw-record quality checks · overlapping counts')
+        st.header('Raw-record quality checks · overlapping counts')
         checks=[q for q in m['preparation'] if q['counts']]
         fig=go.Figure(go.Bar(y=[q['check'] for q in checks],x=[q['counts'][0]['value'] for q in checks],orientation='h',marker_color=TEAL,
                             text=[f'{q["counts"][0]["value"]:,}' for q in checks],textposition='outside',cliponaxis=False))
         fig.update_layout(xaxis=dict(title='Raw records flagged · do not add',range=[0,170000]),yaxis=dict(autorange='reversed'));plot(style(fig),'foundation_quality')
         table([{'Check':q['check'],'Population counts':'; '.join(f'{c["value"]:,} {c["population"]}' for c in q['counts']),'Decision':q['decision']} for q in m['preparation']],m['references']['population'])
     finding('Missing-date exclusions and the complete-year filter define different populations. Repeated records, zeros and signed quantities were retained. The raw 10,469 negative rows and the dated 5,899 negative rows must not be treated as one population. Quality counts overlap and are not sequential row losses.')
-    st.subheader('Original field definitions')
+    st.header('Original field definitions')
     table([{'Field':'Product_Code','Definition':'Source product identifier; not a physical shipment identifier.'},{'Field':'Warehouse','Definition':'Warehouse group used in the original demand study.'},{'Field':'Product_Category','Definition':'Product category for grouped forecasting.'},{'Field':'Date','Definition':'Recorded order date; unusable dates excluded from time-series preparation.'},{'Field':'Order_Demand','Definition':'Recorded order quantity, including signed values; shipment proxy, not verified outbound volume.'}], 'Main report §3; weekly notebook cells[14], [19–20]')
-    st.subheader('Dataset inventory and analytical roles')
+    st.header('Dataset inventory and analytical roles')
     table([{'Dataset':name,'Role':role,'Scope':detail} for name,role,detail in m['dataset_roles']],m['references']['dataset_roles'])
-    st.subheader('Weekly aggregation, features and chronology')
+    st.header('Weekly aggregation, features and chronology')
     html('<div class="ops-flow">'+card('Aggregate','Use recorded signed demand to build overall, warehouse-week and category-week series.')+card('Engineer past-only inputs','Shift demand before rolling statistics; use lag history, variability, calendar variables and group indicators where relevant.')+card('Separate information in time','Train before each forecast origin. Rolling tests may update with earlier actuals; recursive tests feed back predictions.')+'</div>')
     table([{'Feature group':x,'Role':y} for x,y in m['features']],m['references']['features'])
-    st.subheader('CFS Area Record Coverage · integration status')
+    st.header('CFS Area Record Coverage · integration status')
     st.warning(op['cfs']['restriction'])
     st.write(op['cfs']['metric'])
     st.write('The original Data Foundation analytical module is preserved. No CFS heatmap is reconstructed from notebook prose or assigned an assumed publication status. The approved asset and its exact integrity/publication requirements are needed to activate this section.')
@@ -250,8 +250,8 @@ def complete_data_foundation(d,op):
 
 def data_foundation(d,op):
     facts=d['dataset'];metrics([('Original records',f"{facts['original_records']:,}",'Source population'),('Dated observations',f"{d['methodology']['population']['dated_observations']:,}",'After usable-date filtering'),('Modeling rows',f"{facts['modeling_rows']:,}",'Complete years 2012–2016')])
-    st.subheader('Research data lineage')
-    html('<ol class="cap-workflow-v2" aria-label="Actual public research data lineage">'+''.join('<li><strong>'+x+'</strong></li>' for x in ('Original order records','Date and quality review','Weekly signed-demand aggregation','Origin-available modeling inputs','Reviewed research summaries','Public reporting dashboard'))+'</ol>')
+    st.header('Research data lineage')
+    method_flow([('Original order records','Historical signed order demand; no verified shipments.'),('Date and quality review','Dates, signed quantities and overlapping checks.'),('Weekly signed-demand aggregation','Warehouse/category series with chronological boundaries.'),('Origin-available modeling inputs','Past-only lags, rolling features and calendar terms.'),('Reviewed research summaries','Separate evaluation cohorts and failure cases.'),('Public reporting dashboard','Frozen authored summaries; no private raw data.')], 'Research data lineage · authored process, not live execution')
     finding('Quality counts overlap. Repeated rows, zero quantities and signed demand were retained; missing-date and complete-year exclusions describe separate populations. No raw records are public.')
     details=st.selectbox('Data foundation view',('Dataset summary','Complete data and methodology'),key='ops_foundation_view')
     if details=='Dataset summary':

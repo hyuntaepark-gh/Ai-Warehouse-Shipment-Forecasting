@@ -57,7 +57,7 @@ class NavigationAndDisclosureTests(unittest.TestCase):
         self.assertEqual(test.query_params['page'],'demand-trends');self.assertEqual(test.title[0].value,'Demand Trends')
     def test_bad_page_has_a_safe_home(self):
         test=AppTest.from_file(str(ROOT/'app.py'));test.query_params['page']='private-file';test.run(timeout=30)
-        self.assertFalse(test.exception);self.assertEqual(test.title[0].value,'Capstone Overview')
+        self.assertFalse(test.exception);self.assertEqual(test.title[0].value,'AI Warehouse Shipment Forecasting')
     def test_advanced_pages_publish_only_methods(self):
         for route in RESEARCH_ROUTES:
             test=app(route);self.assertFalse(test.exception);self.assertFalse(test.get('plotly_chart'));self.assertFalse(test.get('download_button'));self.assertFalse(test.metric)
@@ -102,7 +102,7 @@ class InteractiveResearchTests(unittest.TestCase):
         test=app('Future Forecasting')
         for value in ('rolling','annual','recursive'):
             test.selectbox(key='ops_outlook_protocol').set_value(value).run(timeout=30);self.assertFalse(test.exception)
-            self.assertIn('2017-01-01',text(test));self.assertIn('no current predictions',' '.join(x.value for x in test.subheader))
+            self.assertIn('2017-01-01',text(test));self.assertIn('no current predictions',' '.join(x.value for x in test.header))
     def test_advanced_controls_change_diagrams_without_scores(self):
         for route in ('Forecast Horizons','Numerical Stability'):
             test=app(route)
@@ -141,12 +141,74 @@ class InteractiveResearchTests(unittest.TestCase):
 
 class StagingTests(unittest.TestCase):
     def test_runtime_is_public_and_minimal(self):
-        self.assertEqual(len(RUNTIME_FILES),14)
+        self.assertEqual(len(RUNTIME_FILES),15)
         for name in RUNTIME_FILES:self.assertFalse(name.endswith(('.csv','.ipynb')))
         self.assertNotIn('deployment/analytics_access.py',RUNTIME_FILES)
         with tempfile.TemporaryDirectory() as d:
-            stage=Path(d)/'app';self.assertEqual(prepare_stage(stage),14)
+            stage=Path(d)/'app';self.assertEqual(prepare_stage(stage),15)
             for name,pin in FROZEN.items():self.assertEqual(hashlib.sha256((stage/'public_reporting'/name).read_bytes()).hexdigest(),pin)
     def test_source_inventory_is_complete(self):self.assertEqual(verify_source(),SOURCE_FILES)
+
+class ProfessionalWorkspaceTests(unittest.TestCase):
+    def test_current_pages_use_official_identity_without_old_brand(self):
+        for route in ROUTES:
+            test=app(route)
+            self.assertFalse(test.exception)
+            self.assertNotIn('Warehouse IQ',text(test))
+            self.assertIn('AI Warehouse',text(test))
+            self.assertIn('Shipment Forecasting',text(test))
+            if route=='Executive Overview':
+                self.assertEqual(test.title[0].value,'AI Warehouse Shipment Forecasting')
+                self.assertIn('6.52 pp',text(test))
+                self.assertIn('separate task',text(test))
+
+    def test_public_evidence_sort_changes_order_without_changing_values(self):
+        test=app()
+        select=next(x for x in test.selectbox if x.label=='Order rows by')
+        select.set_value('WAPE (%)').run(timeout=30)
+        tables=[x.value for x in test.markdown if '<table' in x.value]
+        self.assertEqual(len(tables),1)
+        table=tables[0]
+        self.assertLess(table.index('XGBoost'),table.index('Random Forest'))
+        self.assertLess(table.index('Random Forest'),table.index('SARIMA'))
+        self.assertLess(table.index('SARIMA'),table.index('Naive'))
+        for number in ('12.48','12.82','13.05','19.00'):self.assertIn(number,table)
+        self.assertFalse(test.get('download_button'))
+
+    def test_evidence_sort_handles_mixed_and_missing_values_without_invention(self):
+        from research_ui import ordered_rows
+        rows=[{'Value':'Not available'},{'Value':12.48},{'Value':None},{'Value':4.57}]
+        self.assertEqual([r['Value'] for r in ordered_rows(rows,'Value')],[4.57,12.48,'Not available',None])
+        self.assertEqual(rows[0]['Value'],'Not available')
+
+    def test_vector_identity_is_self_contained_in_runtime(self):
+        from xml.etree import ElementTree
+        raw=(ROOT/'assets/brand-mark.svg').read_text(encoding='utf-8')
+        vector=ElementTree.fromstring(raw)
+        self.assertEqual(vector.attrib['viewBox'],'0 0 48 48')
+        self.assertNotIn('<script',raw)
+        self.assertNotIn('href=',raw)
+        with tempfile.TemporaryDirectory() as d:
+            stage=Path(d)/'app';prepare_stage(stage)
+            self.assertEqual((stage/'assets/brand-mark.svg').read_bytes(),(ROOT/'assets/brand-mark.svg').read_bytes())
+
+class ReleaseReadinessTests(unittest.TestCase):
+    def test_long_axis_labels_wrap_without_changing_chart_data(self):
+        import plotly.graph_objects as go
+        from research_ui import figure
+        names=['Warehouse XGBoost - Aggregated','Overall SARIMA Refined - Rolling','Overall Naive']
+        scores=[12.48,13.05,19.0]
+        chart=figure(go.Figure(go.Bar(x=scores,y=names,orientation='h')))
+        self.assertEqual(list(chart.data[0].y),names)
+        self.assertEqual(list(chart.data[0].x),scores)
+        self.assertEqual(list(chart.layout.yaxis.tickvals),names)
+        self.assertIn('<br>',chart.layout.yaxis.ticktext[0])
+        self.assertEqual(chart.layout.yaxis.ticktext[-1],'Overall Naive')
+
+    def test_finding_note_and_evidence_region_have_explicit_labels(self):
+        test=app('Historical Demand')
+        rendered=' '.join(x.value for x in test.markdown)
+        self.assertIn('role="note" aria-label="Key finding"',rendered)
+        self.assertIn('aria-label="Evidence table; scroll for all columns"',rendered)
 
 if __name__=='__main__':unittest.main()

@@ -25,7 +25,7 @@ class ReleaseCandidateTests(unittest.TestCase):
             for route in ROUTES:
                 app.sidebar.button(key="nav_"+route).click().run(timeout=30)
                 self.assertFalse(app.exception,route)
-                self.assertEqual(app.title[0].value,LABELS[route])
+                self.assertEqual(app.title[0].value,"AI Warehouse Shipment Forecasting" if route=="Executive Overview" else LABELS[route])
                 self.assertFalse(app.get("download_button"))
                 if route in RESEARCH_ROUTES:self.assertFalse(app.get("plotly_chart"))
 

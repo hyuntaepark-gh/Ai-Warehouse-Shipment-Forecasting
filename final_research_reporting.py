@@ -4,7 +4,7 @@ from html import escape
 import streamlit as st
 from navigation import RESEARCH_ROUTES,LABELS,navigate
 from public_assets import load_public
-from research_ui import header,boundary,finding,evidence,html
+from research_ui import header,boundary,finding,evidence,html,method_flow,horizon_timeline
 ASSETS=Path(__file__).resolve().parent/'public_reporting'
 def load_final_methods():return load_public('final_research_methods.json',ASSETS)[0]
 
@@ -48,11 +48,15 @@ def render_final_research(route):
     elif route=='Numerical Stability':stages=[('Select '+dataset+' / '+str(horizon)+(' week' if horizon==1 else ' weeks'),'Keep origins and cohort fixed.'),('Preprocessing: '+(configuration or 'saved method'),'Follow the recorded transformation, scaling and regularization.'),('Propagate predictions','Inspect recursive feedback and inverse transformations.'),('Verify before scoring','Require finite values and matched cases; no improvement is assumed.')]
     elif route=='Model Strategies':stages=[('Freeze '+dataset+' / '+protocol,'Keep this protocol separate from other comparison families.'),('Form eligible candidates','V3 fixed/blended references.' if protocol=='V3' else 'R16 adapted meta-models require eligible development windows.'),('Select before scoring','Use development evidence; avoid hindsight selection.'),('Evaluate the saved cohort','Pooled WAPE and mean-origin WAPE are distinct quantities.')]
     elif route=='Research Validation':stages=[('Select '+dataset+' / '+family,'Preserve the original comparison family.'),('Pair disjoint origins','Resample matched origin blocks, not arbitrary weekly points.'),('Primary block 2' if block==2 else 'Sensitivity block 4','Holm adjustment where estimable.' if block==2 else 'No primary Holm p-value is assigned.'),('Separate evidence claims','Saved-artifact review, replay, reproduction and prospective validation differ.')]
-    st.subheader('Research framework' if route=='Research Overview' else 'Selected method')
-    html('<ol class="fr-flow" aria-label="Authored methodology; no measured performance">'+''.join('<li class="fr-stage"><strong>'+escape(k)+'</strong><p>'+escape(v)+'</p></li>' for k,v in stages)+'</ol>')
-    st.caption('Conceptual method diagram · no empirical scores or implied ranking')
+    st.header('Research framework' if route=='Research Overview' else 'Selected method')
+    if route in ('Forecast Horizons','Numerical Stability'):horizon_timeline(horizon)
+    method_flow(stages)
+    if route=='Research Overview':
+        with st.expander('How this extends the Capstone'):
+            evidence([{'Track':'Capstone Research','Question':'Forecast accuracy, warehouse variation and uncertainty','Population':'Historical warehouse order demand'},{'Track':'Advanced Research','Question':'Horizon-aware strategies, numerical stability and paired inference','Population':'Separate M5 / Favorita retail benchmarks'}],'Original Capstone and authored advanced methodology','Research scope comparison',expanded=True)
     finding(page['interpretation'])
-    st.markdown('**Research limitation:** '+page['limitations'])
+    limitation=page['limitations'].removeprefix('Research limitations:').strip()
+    st.markdown('**Research limitation:** '+limitation)
     with st.expander('Method definitions, configurations and exact sources'):
         st.caption('Public method scope: '+' · '.join(k+': '+v for k,v in page['cards']))
         for item in page['tables']:

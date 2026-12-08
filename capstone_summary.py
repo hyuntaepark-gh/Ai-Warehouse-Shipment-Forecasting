@@ -362,36 +362,37 @@ def render_complete_research_record():
         st.write(manifest['source_availability'])
         st.caption('The original report and presentation are cited throughout. Approved public download destinations have not been registered; private documents are not linked here.')
         st.markdown('[Historical Product Demand — Felix Zhao](https://www.kaggle.com/datasets/felixzhao/productdemandforecasting) · [M5 Forecasting – Accuracy](https://www.kaggle.com/competitions/m5-forecasting-accuracy) · [Favorita Store Sales](https://www.kaggle.com/competitions/store-sales-time-series-forecasting)')
-    html('<div class="cap-footer">Warehouse IQ · Rutgers MITA Capstone · Authored research summary<br>Original Capstone study; the later horizon-aware retail extension is available through Advanced Research.</div>')
+    html('<div class="cap-footer">AI Warehouse Shipment Forecasting · Rutgers MITA Capstone · Authored research summary<br>Original Capstone study; the later horizon-aware retail extension is available through Advanced Research.</div>')
 
 
 def render_capstone_summary():
-    from research_ui import header,metrics,finding,boundary,plot
+    from research_ui import header,metrics,boundary,plot,evidence,html,icon,SUBTITLE,method_flow
     from navigation import SLUGS
     d,manifest=load_reporting()
-    header("Capstone Overview","Supply Chain Forecasting & Decision Intelligence · historical product order demand, 2012–2016.")
+    header("Capstone Overview",SUBTITLE)
     view=st.session_state.get("cap_depth","Executive view")
     if view=="Complete research record":
         st.selectbox("Research depth",("Executive view","Complete research record"),key="cap_depth")
         boundary();render_complete_research_record();return
-    facts=d['dataset']
-    metrics([('Source records',f"{facts['original_records']:,}",'Historical Product Demand'),('Products',f"{facts['products']:,}",'Source product identifiers'),('Warehouses',str(facts['warehouses']),'A · C · J · S'),('Categories',str(facts['categories']),'Original study groups')])
-    e=next(x for x in d['experiments'] if x['id']=='rolling')
+    facts=d['dataset'];e=next(x for x in d['experiments'] if x['id']=='rolling')
     best=e['wape'][e['models'].index('XGBoost')];baseline=e['wape'][e['models'].index('Naive')]
-    finding(f"Rolling XGBoost WAPE is {best:.2f}% versus {baseline:.2f}% for naive: {baseline-best:.2f} percentage points less error on the same 51 network weeks. This is retrospective evidence, not measured operational savings.")
-    st.subheader('Matched rolling one-week comparison')
-    st.caption(e['scope']+' · lower WAPE is better')
-    plot(comparison_figure(e),'overview_primary',320)
+    metrics([('Rolling XGBoost WAPE',f'{best:.2f}%','2016 · 51 matched network weeks'),('Source order records',f"{facts['original_records']:,}",'Historical Product Demand'),('Error reduction',f'{baseline-best:.2f} pp',f'Versus naive {baseline:.2f}% · same cohort'),('Empirical coverage','90.82%','188 of 207 warehouse-weeks · separate task')])
+    primary,insights=st.columns([2.15,1],gap='large')
+    with primary:
+        st.header('Forecast accuracy · matched rolling evaluation')
+        st.caption(e['scope']+' · WAPE (%) · lower is better')
+        plot(comparison_figure(e),'overview_primary',350)
+    with insights:
+        html('''<aside class="rq-aside" aria-label="Research findings and limitations"><h2>What the evidence says</h2><dl><dt>Forecast performance</dt><dd><strong>12.48% WAPE</strong> for aggregated XGBoost versus 19.00% naive.</dd><dt>Local reliability</dt><dd>Network accuracy can conceal local misses. Warehouses A and C fall below the 90% coverage target.</dd><dt>Operational trade-off</dt><dd><strong>100% recall</strong> comes with 11.88% precision and 178 false alerts.</dd></dl><div class="rq-caution">Retrospective order-demand research. These results do not verify physical shipments, future accuracy or realized savings.</div></aside>''')
     boundary()
-    st.markdown('**Reliability:** empirical intervals covered 90.82% of 207 warehouse-weeks against a 90% target. Warehouse A and C fell below target. **Alert trade-off:** recall was 100%, precision 11.88%; 178 false alerts limit automatic escalation.')
-    st.markdown('**Planning implication:** match the forecast to its horizon and inspect local errors. Aggregate accuracy can conceal warehouse-level misses; verified shipments, capacity, staffing and cost savings were not observed.')
-    from research_ui import evidence
-    evidence([{'Model':m,'WAPE (%)':v} for m,v in zip(e['models'],e['wape'])],e['reference'],'Rolling comparison · exact values and source')
-    st.subheader('Explore the evidence')
-    links=[('Demand Trends','Historical Demand'),('Warehouse Explorer','Warehouse Analytics'),('Model Performance','Model Comparison'),('Demand Outlook','Future Forecasting'),('Forecast Reliability','Model Validation'),('Planning Insights','Operational Insights'),('Data Foundation','Data Foundation'),('Advanced Research','Research Overview')]
-    html('<nav class="rq-links" aria-label="Research pages">'+''.join('<a href="?page='+SLUGS[route]+'" target="_self">'+label+'</a>' for label,route in links)+'</nav>')
+    evidence([{'Model':m,'WAPE (%)':v} for m,v in zip(e['models'],e['wape'])],e['reference'],'Comparison data and evaluation source')
+    st.header('Explore the research')
+    modules=[('Model Performance','Model Comparison','Compare matched forecasting experiments','model-performance'),('Warehouse Explorer','Warehouse Analytics','Inspect local error and variability','warehouse-explorer'),('Advanced Research','Research Overview','Explore methods, horizons and validation','research-overview')]
+    html('<nav class="rq-explore" aria-label="Research pages">'+''.join('<a href="?page='+SLUGS[route]+'" target="_self">'+icon(svg)+'<span>'+label+'<small>'+description+'</small></span></a>' for label,route,description,svg in modules)+'</nav>')
     st.selectbox('Research depth',('Executive view','Complete research record'),key='cap_depth')
     with st.expander('Study design, provenance and limitations'):
-        st.write('Primary source: Historical Product Demand, Felix Zhao / Kaggle. Core modeling rows: 1,036,643 in complete years 2012–2016. Signed quantities and repeated order lines were retained. M5 and Favorita are separate retail populations.')
-        st.write('Rolling, fixed-origin annual, recursive, category and external-retail experiments have different information sets and cohorts. Select Complete research record above for every original result panel, methodological detail and source reference. No private dated demand, forecast or SHAP arrays are published.')
+        method_flow([('Historical records','Signed order demand; complete years 2012–2016.'),('Chronological evaluation','Rolling, annual and recursive experiments remain separate.'),('Reviewed reporting','Frozen public evidence; private traces excluded.')])
+        st.write('Primary source: Historical Product Demand, Felix Zhao / Kaggle. Core modeling rows: 1,036,643; 2,160 products, four warehouses and 33 categories. Signed quantities and repeated order lines were retained. M5 and Favorita are separate retail populations.')
+        st.write('Select Complete research record for every original result panel, methodological detail and source reference. Exact dated demand, forecasts, residuals and SHAP magnitudes remain restricted.')
+        st.markdown('[Inspect the data foundation](?page=data-foundation)')
         st.caption(manifest['source_availability'])
