@@ -1,0 +1,2063 @@
+{
+  "batch1": {
+    "foundation": {
+      "cfs": {
+        "metric": "Counts of published CFS estimate records by area, not shipment volume, tonnage, transport value or warehouse demand.",
+        "restriction": "The referenced approved heatmap, publication approval and integrity manifest were not found in the supplied project or nearby research folders. No CFS values or replacement heatmap are invented.",
+        "status": "approved_package_not_found"
+      },
+      "datasetSource": "Weekly notebook cells[0], [5], [11]; final notebook cells[1], [3–4]",
+      "datasets": [
+        {
+          "name": "Historical Product Demand",
+          "role": "PRIMARY · ORDER DEMAND",
+          "scope": "Product order lines support the original weekly warehouse and category forecasting study."
+        },
+        {
+          "name": "M5",
+          "role": "REPLICATION · RETAIL SALES",
+          "scope": "Independent store-level sales test the forecasting workflow on a separate population."
+        },
+        {
+          "name": "Favorita",
+          "role": "LATER EXTENSION · RETAIL SALES",
+          "scope": "Separate retail forecasting research on stability and horizon-aware model selection."
+        },
+        {
+          "name": "Dynamic Supply Chain Logistics",
+          "role": "EXPLORATORY · OPERATIONAL RISK",
+          "scope": "Independent disruption and logistics analysis; scenario labels do not establish observed incidents."
+        },
+        {
+          "name": "Public freight indicators",
+          "role": "CONTEXTUAL · TRANSPORT DATA",
+          "scope": "Exploratory freight and commodity-flow work with distinct units and time periods."
+        }
+      ],
+      "definitions": [
+        {
+          "definition": "Source product identifier; not a physical shipment identifier.",
+          "field": "Product_Code",
+          "preparedRole": "Categorical product ID"
+        },
+        {
+          "definition": "Warehouse group used in the original demand study.",
+          "field": "Warehouse",
+          "preparedRole": "A/C/J/S group"
+        },
+        {
+          "definition": "Product category for grouped forecasting.",
+          "field": "Product_Category",
+          "preparedRole": "Category group"
+        },
+        {
+          "definition": "Recorded order date; unusable dates excluded from time-series preparation.",
+          "field": "Date",
+          "preparedRole": "Parsed weekly chronology"
+        },
+        {
+          "definition": "Recorded order quantity, including signed values; shipment proxy, not verified outbound volume.",
+          "field": "Order_Demand",
+          "preparedRole": "Signed numeric target; shipment proxy"
+        }
+      ],
+      "featureSource": "Main report §4.2, paragraph 23; weekly notebook cell[114] (shifted rolling means and standard deviation); group indicators described in report §4.2",
+      "features": [
+        {
+          "name": "Lagged demand",
+          "role": "Earlier weekly demand, including annual seasonal history."
+        },
+        {
+          "name": "Rolling demand statistics",
+          "role": "Historical rolling means summarize recent demand levels."
+        },
+        {
+          "name": "Seasonal calendar features",
+          "role": "Month, quarter and week of year describe the seasonal position."
+        },
+        {
+          "name": "Group identifiers",
+          "role": "Warehouse or product-category indicators distinguish relevant groups."
+        },
+        {
+          "name": "Historical variation",
+          "role": "Rolling standard deviation describes recent demand variability."
+        }
+      ],
+      "population": [
+        {
+          "count": 1048575,
+          "definition": "Original signed order-demand records.",
+          "id": "original",
+          "label": "Original records"
+        },
+        {
+          "count": 1037336,
+          "definition": "Records with usable dates; not a deduplicated or clipped population.",
+          "id": "dated",
+          "label": "Usable dates"
+        },
+        {
+          "count": 1036643,
+          "definition": "2012–2016 complete modeling years; distinct from lag-model training rows.",
+          "id": "modeling",
+          "label": "Complete modeling years"
+        }
+      ],
+      "populationSource": "Main report §3, paragraphs 13–14 (zero-based OOXML paragraph indices); academic presentation slides 4–5; weekly notebook cells[11], [19–20]",
+      "quality": [
+        {
+          "check": "Missing dates",
+          "counts": [
+            {
+              "population": "raw records",
+              "value": 11239
+            }
+          ],
+          "decision": "Exclude records without usable dates from time-series analysis.",
+          "id": "quality-0",
+          "source": "Main report §3, paragraph 13; weekly notebook cells[19–20]"
+        },
+        {
+          "check": "Repeated records",
+          "counts": [
+            {
+              "population": "raw records duplicating an earlier row",
+              "value": 122423
+            }
+          ],
+          "decision": "Investigated and retained: repeated rows may be separate order lines.",
+          "id": "quality-1",
+          "source": "Main report §3, paragraph 14; weekly notebook cells[19–20]"
+        },
+        {
+          "check": "Zero quantities",
+          "counts": [
+            {
+              "population": "raw records",
+              "value": 28681
+            }
+          ],
+          "decision": "Retained; zero demand can be meaningful.",
+          "id": "quality-2",
+          "source": "Academic presentation slide 5; weekly notebook cells[19–20]"
+        },
+        {
+          "check": "Negative demand",
+          "counts": [
+            {
+              "population": "raw records",
+              "value": 10469
+            },
+            {
+              "population": "dated records",
+              "value": 5899
+            }
+          ],
+          "decision": "Signed quantities retained in the original study. Dropping and clipping were sensitivity checks, not universal cleaning rules.",
+          "id": "quality-3",
+          "source": "Main report §3, paragraph 14; weekly notebook cells[19–20]"
+        },
+        {
+          "check": "Weekly aggregation",
+          "counts": [],
+          "decision": "Sum order demand into total, warehouse-week and category-week series.",
+          "id": "quality-4",
+          "source": "Main report §3, paragraph 14"
+        },
+        {
+          "check": "Chronological separation",
+          "counts": [],
+          "decision": "Train on earlier observations; evaluate on later observations under each experiment’s information rules.",
+          "id": "quality-5",
+          "source": "Main report §§4.2–4.4; weekly notebook cell[114]"
+        }
+      ],
+      "stages": [
+        {
+          "body": "Historical Product Demand; signed quantities describe order demand, not verified shipments.",
+          "category": "Original data",
+          "id": "original",
+          "source": "Main report §3, paragraphs 13–14 (zero-based OOXML paragraph indices); academic presentation slides 4–5; weekly notebook cells[11], [19–20]",
+          "title": "Original order records"
+        },
+        {
+          "body": "Exclude records without usable dates. Repeated rows, zeros and signed quantities remain retained.",
+          "category": "Prepared data",
+          "id": "dated",
+          "source": "Main report §3, paragraphs 13–14 (zero-based OOXML paragraph indices); academic presentation slides 4–5; weekly notebook cells[11], [19–20]",
+          "title": "Date and quality review"
+        },
+        {
+          "body": "2012–2016 complete years define the core modeling population.",
+          "category": "Prepared data",
+          "id": "modeling",
+          "source": "Main report §3, paragraphs 13–14 (zero-based OOXML paragraph indices); academic presentation slides 4–5; weekly notebook cells[11], [19–20]",
+          "title": "Complete modeling years"
+        },
+        {
+          "body": "Sum order demand into total, warehouse-week and category-week series.",
+          "category": "Aggregated data",
+          "id": "weekly",
+          "source": "Main report §3, paragraphs 13–14 (zero-based OOXML paragraph indices); academic presentation slides 4–5; weekly notebook cells[11], [19–20]",
+          "title": "Weekly signed-demand series"
+        },
+        {
+          "body": "Shift demand before rolling statistics. Earlier observations form lag, calendar and group inputs under each experiment information rule.",
+          "category": "Model inputs",
+          "id": "features",
+          "source": "Main report §4.2, paragraph 23; weekly notebook cell[114] (shifted rolling means and standard deviation); group indicators described in report §4.2",
+          "title": "Origin-available features"
+        },
+        {
+          "body": "Frozen authored reporting summaries; source records, dated predictions and private research outputs are not distributed.",
+          "category": "Public reporting",
+          "id": "reporting",
+          "source": "Main report §§4.1–4.4, §5.1, §5.2, §5.4 and §6; academic presentation slide 10; existing STEP 1 experiment references",
+          "title": "Reviewed public summaries"
+        }
+      ]
+    },
+    "trends": {
+      "population": "2012–2016 modeling population, weekly warehouse EDA; distinct from lag-model training rows.",
+      "seasonality": {
+        "lag52Correlation": 0.523316,
+        "population": "Pre-2016 total-demand training series; STL period 52, robust fit. These are descriptive training diagnostics, not forecast accuracy.",
+        "source": "Weekly notebook cells[270–277]",
+        "stlStrength": 0.602,
+        "testWeeks": 52,
+        "trainingWeeks": 208
+      },
+      "source": "Weekly notebook cells[88–90]",
+      "warehouses": [
+        {
+          "cv": 0.304523,
+          "id": "A"
+        },
+        {
+          "cv": 0.465548,
+          "id": "C"
+        },
+        {
+          "cv": 0.241486,
+          "id": "J"
+        },
+        {
+          "cv": 0.428601,
+          "id": "S"
+        }
+      ]
+    }
+  },
+  "batch2": {
+    "explorer": {
+      "models": [
+        "Naive",
+        "Random Forest",
+        "XGBoost"
+      ],
+      "scope": "2016 rolling one-week predictions · 207 warehouse-weeks · trained before 2016; lag inputs use earlier observed demand. A, C and S: 52 weeks each; J: 51.",
+      "source": "Weekly notebook cells[546], [549], [553], [587], [593], [1562]",
+      "warehouses": [
+        {
+          "bestModel": "Random Forest",
+          "id": "A",
+          "observations": 52,
+          "scores": {
+            "Naive": 40.07,
+            "Random Forest": 30.71,
+            "XGBoost": 45.09
+          }
+        },
+        {
+          "bestModel": "XGBoost",
+          "id": "C",
+          "observations": 52,
+          "scores": {
+            "Naive": 48.19,
+            "Random Forest": 34.95,
+            "XGBoost": 34.46
+          }
+        },
+        {
+          "bestModel": "Random Forest",
+          "id": "J",
+          "observations": 51,
+          "scores": {
+            "Naive": 20.14,
+            "Random Forest": 10.11,
+            "XGBoost": 10.76
+          }
+        },
+        {
+          "bestModel": "XGBoost",
+          "id": "S",
+          "observations": 52,
+          "scores": {
+            "Naive": 54.69,
+            "Random Forest": 49.01,
+            "XGBoost": 44.46
+          }
+        }
+      ]
+    },
+    "reliability": {
+      "ablation": {
+        "scope": "Category-model XGBoost · expanding annual backtests, 2014–2016 · arithmetic mean of annual category-week WAPE; not pooled WAPE.",
+        "source": "Main report §5.2, paragraph 83; weekly notebook cells[1143], [1146–1147], [1150–1152]",
+        "variants": [
+          {
+            "id": "ablation-0",
+            "label": "Full XGBoost",
+            "wape": 19.11
+          },
+          {
+            "id": "ablation-1",
+            "label": "Without Lag-52",
+            "wape": 21.14
+          },
+          {
+            "id": "ablation-2",
+            "label": "Without rolling features",
+            "wape": 19.14
+          },
+          {
+            "id": "ablation-3",
+            "label": "Without category identity",
+            "wape": 19.59
+          },
+          {
+            "id": "ablation-4",
+            "label": "Without calendar features",
+            "wape": 19.77
+          }
+        ]
+      },
+      "alerts": {
+        "actualHigh": 24,
+        "captured": 24,
+        "observations": 207,
+        "outcomes": [
+          {
+            "count": 24,
+            "id": "captured",
+            "label": "Captured high demand"
+          },
+          {
+            "count": 178,
+            "id": "false-alerts",
+            "label": "False alerts"
+          },
+          {
+            "count": 0,
+            "id": "missed",
+            "label": "Missed high demand"
+          },
+          {
+            "count": 5,
+            "id": "correct-non-alerts",
+            "label": "Correct non-alerts"
+          }
+        ],
+        "precision": 11.88,
+        "recall": 100.0,
+        "scope": "2016 · empirical-interval upper-bound alerts · original warehouse-specific training-demand P90 threshold (margin 1.00) · 207 warehouse-weeks.",
+        "source": "Main report §5.3, paragraph 91; weekly notebook cells[771], [774], [781–784], [787]",
+        "triggered": 202
+      },
+      "category": {
+        "means": {
+          "Seasonal Naive": 20.68,
+          "XGBoost": 19.11
+        },
+        "protocol": "Each test year follows its training history; historical demand lags update from prior observations. The mean is an arithmetic mean of annual WAPE, not a pooled WAPE. Exact per-year date bounds and cohort counts are not supplied in the report table.",
+        "scope": "Category-week WAPE · expanding chronological backtests · 2014–2016; 23 modeled categories in the 2016 comparison. Earlier years are development evidence.",
+        "source": "Main report §5.2, Table 2; academic presentation slides 12 and 14",
+        "years": [
+          {
+            "id": "2014",
+            "scores": {
+              "Seasonal Naive": 18.68,
+              "XGBoost": 17.84
+            }
+          },
+          {
+            "id": "2015",
+            "scores": {
+              "Seasonal Naive": 18.88,
+              "XGBoost": 19.7
+            }
+          },
+          {
+            "id": "2016",
+            "scores": {
+              "Seasonal Naive": 24.5,
+              "XGBoost": 19.79
+            }
+          }
+        ]
+      },
+      "interval": {
+        "covered": 188,
+        "observations": 207,
+        "observed": 90.82,
+        "quantileObserved": 83.09,
+        "scope": "Empirical intervals around XGBoost warehouse forecasts · errors calibrated on 2015, evaluated retrospectively in 2016 · 207 warehouse-weeks.",
+        "source": "Main report §5.3; academic presentation slide 15; weekly notebook cells[748], [754–756], [764], [767], [822]; separate quantile method: cell[825]",
+        "target": 90.0,
+        "warehouses": [
+          {
+            "coverage": 78.85,
+            "id": "A",
+            "observations": 52
+          },
+          {
+            "coverage": 86.54,
+            "id": "C",
+            "observations": 52
+          },
+          {
+            "coverage": 100.0,
+            "id": "J",
+            "observations": 51
+          },
+          {
+            "coverage": 98.08,
+            "id": "S",
+            "observations": 52
+          }
+        ]
+      },
+      "validation": [
+        {
+          "evidence": "Historical backtests",
+          "interpretation": "Earlier folds informed development."
+        },
+        {
+          "evidence": "Reused 2016 evaluation",
+          "interpretation": "Retrospective, not an untouched final confirmation."
+        },
+        {
+          "evidence": "M5 replication",
+          "interpretation": "Separate retail sales, not physical warehouse shipments."
+        },
+        {
+          "evidence": "Recursive horizon",
+          "interpretation": "Feedback errors and a different cohort."
+        },
+        {
+          "evidence": "Prospective validation",
+          "interpretation": "Not performed; observed decision impacts are unavailable."
+        }
+      ]
+    }
+  },
+  "batch3": {
+    "outlook": {
+      "archive": {
+        "end": "2017-03-19",
+        "horizonWeeks": 12,
+        "origin": "2016-12-25",
+        "source": "Existing future_forecasting.py / future_data.py; future_warehouse_weekly_forecasts.csv origin/horizon metadata only. No dated quantities or forecast arrays included.",
+        "start": "2017-01-01",
+        "status": "Archived projections, not current operational predictions or validated 2017 accuracy."
+      },
+      "protocols": [
+        {
+          "cohortLabel": "51 matched network weeks",
+          "horizonWeeks": 1,
+          "id": "rolling",
+          "informationRule": "Weekly origins; lag inputs update with earlier observed demand. RF and XGBoost warehouse forecasts are summed; SARIMA is fitted to total demand. Every score targets the same total-demand series.",
+          "models": [
+            {
+              "id": "rolling-0",
+              "label": "Naive",
+              "wape": 19.0
+            },
+            {
+              "id": "rolling-1",
+              "label": "SARIMA",
+              "wape": 13.05
+            },
+            {
+              "id": "rolling-2",
+              "label": "Random Forest",
+              "wape": 12.82
+            },
+            {
+              "id": "rolling-3",
+              "label": "XGBoost",
+              "wape": 12.48
+            }
+          ],
+          "observationUnit": "network-weeks",
+          "observations": 51,
+          "period": "2016-01-10 to 2016-12-25",
+          "scope": "2016 · 51 matched weeks · 2016-01-10 to 2016-12-25",
+          "source": "Main report §5.1, Table 1; weekly notebook cell 645; common_model_comparison.csv",
+          "title": "Rolling one-week-ahead forecasts"
+        },
+        {
+          "cohortLabel": "52 network weeks",
+          "horizonWeeks": 52,
+          "id": "annual",
+          "informationRule": "Single origin at the end of 2015; forecast weeks 2016-01-03 to 2016-12-25 using pre-2016 history. Retrospective annual experiment; separate from weekly updates.",
+          "models": [
+            {
+              "id": "annual-0",
+              "label": "Seasonal Naive",
+              "wape": 18.75
+            },
+            {
+              "id": "annual-1",
+              "label": "ETS",
+              "wape": 12.87
+            },
+            {
+              "id": "annual-2",
+              "label": "TimesFM 3.0",
+              "wape": 12.35
+            }
+          ],
+          "observationUnit": "network-weeks",
+          "observations": 52,
+          "period": "2016-01-03 to 2016-12-25",
+          "scope": "2016 · 52 weeks · total order demand",
+          "source": "Academic presentation slide 10; weekly notebook cells 699, 1531; full_year_model_comparison.csv; README_summary.md, Additional Full-Year Forecasting Results",
+          "title": "Fixed-origin annual forecasts"
+        },
+        {
+          "cohortLabel": "36 warehouse-weeks; Warehouse J excluded",
+          "horizonWeeks": 12,
+          "id": "recursive",
+          "informationRule": "Origin at end of 2015; 2016-01-03 to 2016-03-20. Earlier predictions feed later lags. Warehouse J is excluded. Pooled warehouse-week WAPE; this cohort differs from the rolling total-demand comparison.",
+          "models": [
+            {
+              "id": "recursive-0",
+              "label": "Seasonal Naive",
+              "wape": 70.62
+            },
+            {
+              "id": "recursive-1",
+              "label": "XGBoost",
+              "wape": 59.39
+            }
+          ],
+          "observationUnit": "warehouse-weeks",
+          "observations": 36,
+          "period": "End-2015 origin; 2016-01-03 to 2016-03-20",
+          "scope": "Early 2016 · 3 eligible warehouses · 36 warehouse-weeks",
+          "source": "Main report §6; weekly notebook cell 1407; recursive_12_week_backtest_summary.csv, Horizon_Weeks=12",
+          "title": "12-week recursive diagnostic"
+        }
+      ]
+    },
+    "planning": {
+      "monitoring": [
+        {
+          "evidence": "Warehouse errors can differ from network errors.",
+          "review": "Local accuracy"
+        },
+        {
+          "evidence": "Track coverage and width together; future coverage is not guaranteed.",
+          "review": "Uncertainty"
+        },
+        {
+          "evidence": "Match false alarms and missed peaks to observed incidents before escalation.",
+          "review": "Alert quality"
+        },
+        {
+          "evidence": "Evaluate the actual decision horizon before operational use.",
+          "review": "Horizon"
+        }
+      ],
+      "monitoringSource": "Main report §§5–7",
+      "scenarioSource": "Weekly notebook cells[1382–1383]. Hypothetical demand multipliers and penalty weights; original forecasts held fixed. No source-derived loss outputs or savings are distributed.",
+      "scenarios": [
+        {
+          "demandMultiplier": 1.0,
+          "id": "baseline",
+          "label": "Baseline",
+          "overforecastWeight": 1.0,
+          "underforecastWeight": 2.0
+        },
+        {
+          "demandMultiplier": 1.1,
+          "id": "demand-10",
+          "label": "Demand +10%",
+          "overforecastWeight": 1.0,
+          "underforecastWeight": 2.0
+        },
+        {
+          "demandMultiplier": 1.2,
+          "id": "demand-20",
+          "label": "Demand +20%",
+          "overforecastWeight": 1.0,
+          "underforecastWeight": 2.0
+        }
+      ]
+    }
+  },
+  "batch4": {
+    "horizons": {
+      "configurations": [
+        {
+          "dataset": "M5",
+          "horizonWeeks": 1,
+          "rows": [
+            {
+              "selectedDesign": "M5",
+              "setting": "Dataset"
+            },
+            {
+              "selectedDesign": "1 week; supported saved horizon",
+              "setting": "Forecast distance"
+            },
+            {
+              "selectedDesign": "Predict horizon target from origin-available information",
+              "setting": "DirectRidge"
+            },
+            {
+              "selectedDesign": "Advance one step at a time using earlier predictions",
+              "setting": "RecursiveRidge"
+            },
+            {
+              "selectedDesign": "complete_all_origins within this dataset/horizon; exact counts withheld",
+              "setting": "Matched population"
+            },
+            {
+              "selectedDesign": "Pending source-specific publication clearance",
+              "setting": "Measured relative performance"
+            }
+          ]
+        },
+        {
+          "dataset": "M5",
+          "horizonWeeks": 4,
+          "rows": [
+            {
+              "selectedDesign": "M5",
+              "setting": "Dataset"
+            },
+            {
+              "selectedDesign": "4 weeks; supported saved horizon",
+              "setting": "Forecast distance"
+            },
+            {
+              "selectedDesign": "Predict horizon target from origin-available information",
+              "setting": "DirectRidge"
+            },
+            {
+              "selectedDesign": "Advance one step at a time using earlier predictions",
+              "setting": "RecursiveRidge"
+            },
+            {
+              "selectedDesign": "complete_all_origins within this dataset/horizon; exact counts withheld",
+              "setting": "Matched population"
+            },
+            {
+              "selectedDesign": "Pending source-specific publication clearance",
+              "setting": "Measured relative performance"
+            }
+          ]
+        },
+        {
+          "dataset": "M5",
+          "horizonWeeks": 12,
+          "rows": [
+            {
+              "selectedDesign": "M5",
+              "setting": "Dataset"
+            },
+            {
+              "selectedDesign": "12 weeks; supported saved horizon",
+              "setting": "Forecast distance"
+            },
+            {
+              "selectedDesign": "Predict horizon target from origin-available information",
+              "setting": "DirectRidge"
+            },
+            {
+              "selectedDesign": "Advance one step at a time using earlier predictions",
+              "setting": "RecursiveRidge"
+            },
+            {
+              "selectedDesign": "complete_all_origins within this dataset/horizon; exact counts withheld",
+              "setting": "Matched population"
+            },
+            {
+              "selectedDesign": "Pending source-specific publication clearance",
+              "setting": "Measured relative performance"
+            }
+          ]
+        },
+        {
+          "dataset": "M5",
+          "horizonWeeks": 26,
+          "rows": [
+            {
+              "selectedDesign": "M5",
+              "setting": "Dataset"
+            },
+            {
+              "selectedDesign": "26 weeks; supported saved horizon",
+              "setting": "Forecast distance"
+            },
+            {
+              "selectedDesign": "Predict horizon target from origin-available information",
+              "setting": "DirectRidge"
+            },
+            {
+              "selectedDesign": "Advance one step at a time using earlier predictions",
+              "setting": "RecursiveRidge"
+            },
+            {
+              "selectedDesign": "complete_all_origins within this dataset/horizon; exact counts withheld",
+              "setting": "Matched population"
+            },
+            {
+              "selectedDesign": "Pending source-specific publication clearance",
+              "setting": "Measured relative performance"
+            }
+          ]
+        },
+        {
+          "dataset": "M5",
+          "horizonWeeks": 52,
+          "rows": [
+            {
+              "selectedDesign": "M5",
+              "setting": "Dataset"
+            },
+            {
+              "selectedDesign": "52 weeks; supported saved horizon",
+              "setting": "Forecast distance"
+            },
+            {
+              "selectedDesign": "Predict horizon target from origin-available information",
+              "setting": "DirectRidge"
+            },
+            {
+              "selectedDesign": "Advance one step at a time using earlier predictions",
+              "setting": "RecursiveRidge"
+            },
+            {
+              "selectedDesign": "complete_all_origins within this dataset/horizon; exact counts withheld",
+              "setting": "Matched population"
+            },
+            {
+              "selectedDesign": "Pending source-specific publication clearance",
+              "setting": "Measured relative performance"
+            }
+          ]
+        },
+        {
+          "dataset": "Favorita",
+          "horizonWeeks": 1,
+          "rows": [
+            {
+              "selectedDesign": "Favorita",
+              "setting": "Dataset"
+            },
+            {
+              "selectedDesign": "1 week; supported saved horizon",
+              "setting": "Forecast distance"
+            },
+            {
+              "selectedDesign": "Predict horizon target from origin-available information",
+              "setting": "DirectRidge"
+            },
+            {
+              "selectedDesign": "Advance one step at a time using earlier predictions",
+              "setting": "RecursiveRidge"
+            },
+            {
+              "selectedDesign": "complete_all_origins within this dataset/horizon; exact counts withheld",
+              "setting": "Matched population"
+            },
+            {
+              "selectedDesign": "Pending source-specific publication clearance",
+              "setting": "Measured relative performance"
+            }
+          ]
+        },
+        {
+          "dataset": "Favorita",
+          "horizonWeeks": 4,
+          "rows": [
+            {
+              "selectedDesign": "Favorita",
+              "setting": "Dataset"
+            },
+            {
+              "selectedDesign": "4 weeks; supported saved horizon",
+              "setting": "Forecast distance"
+            },
+            {
+              "selectedDesign": "Predict horizon target from origin-available information",
+              "setting": "DirectRidge"
+            },
+            {
+              "selectedDesign": "Advance one step at a time using earlier predictions",
+              "setting": "RecursiveRidge"
+            },
+            {
+              "selectedDesign": "complete_all_origins within this dataset/horizon; exact counts withheld",
+              "setting": "Matched population"
+            },
+            {
+              "selectedDesign": "Pending source-specific publication clearance",
+              "setting": "Measured relative performance"
+            }
+          ]
+        },
+        {
+          "dataset": "Favorita",
+          "horizonWeeks": 12,
+          "rows": [
+            {
+              "selectedDesign": "Favorita",
+              "setting": "Dataset"
+            },
+            {
+              "selectedDesign": "12 weeks; supported saved horizon",
+              "setting": "Forecast distance"
+            },
+            {
+              "selectedDesign": "Predict horizon target from origin-available information",
+              "setting": "DirectRidge"
+            },
+            {
+              "selectedDesign": "Advance one step at a time using earlier predictions",
+              "setting": "RecursiveRidge"
+            },
+            {
+              "selectedDesign": "complete_all_origins within this dataset/horizon; exact counts withheld",
+              "setting": "Matched population"
+            },
+            {
+              "selectedDesign": "Pending source-specific publication clearance",
+              "setting": "Measured relative performance"
+            }
+          ]
+        },
+        {
+          "dataset": "Favorita",
+          "horizonWeeks": 26,
+          "rows": [
+            {
+              "selectedDesign": "Favorita",
+              "setting": "Dataset"
+            },
+            {
+              "selectedDesign": "26 weeks; supported saved horizon",
+              "setting": "Forecast distance"
+            },
+            {
+              "selectedDesign": "Predict horizon target from origin-available information",
+              "setting": "DirectRidge"
+            },
+            {
+              "selectedDesign": "Advance one step at a time using earlier predictions",
+              "setting": "RecursiveRidge"
+            },
+            {
+              "selectedDesign": "complete_all_origins within this dataset/horizon; exact counts withheld",
+              "setting": "Matched population"
+            },
+            {
+              "selectedDesign": "Pending source-specific publication clearance",
+              "setting": "Measured relative performance"
+            }
+          ]
+        },
+        {
+          "dataset": "Favorita",
+          "horizonWeeks": 52,
+          "rows": [
+            {
+              "selectedDesign": "Favorita",
+              "setting": "Dataset"
+            },
+            {
+              "selectedDesign": "52 weeks; supported saved horizon",
+              "setting": "Forecast distance"
+            },
+            {
+              "selectedDesign": "Predict horizon target from origin-available information",
+              "setting": "DirectRidge"
+            },
+            {
+              "selectedDesign": "Advance one step at a time using earlier predictions",
+              "setting": "RecursiveRidge"
+            },
+            {
+              "selectedDesign": "complete_all_origins within this dataset/horizon; exact counts withheld",
+              "setting": "Matched population"
+            },
+            {
+              "selectedDesign": "Pending source-specific publication clearance",
+              "setting": "Measured relative performance"
+            }
+          ]
+        }
+      ],
+      "context": "The saved protocol contains five horizons. Longer horizons can have fewer eligible origins and different target coverage; a horizon curve is not a same-cohort causal experiment.",
+      "datasets": [
+        {
+          "description": "Retail store sales benchmark; eligibility is frozen from development history. Not a warehouse shipment dataset.",
+          "id": "M5"
+        },
+        {
+          "description": "Retail grocery sales benchmark; eligible stores and complete cases follow the saved protocol. Not a warehouse shipment dataset.",
+          "id": "Favorita"
+        }
+      ],
+      "flow": [
+        {
+          "body": "Use observations available at the origin",
+          "title": "Forecast origin"
+        },
+        {
+          "body": "Predict the horizon target from origin information",
+          "title": "Direct path"
+        },
+        {
+          "body": "Predict one step and feed it into later steps",
+          "title": "Recursive path"
+        },
+        {
+          "body": "Intersect complete observations within the horizon",
+          "title": "Evaluation mask"
+        }
+      ],
+      "interpretation": "Without cleared error values, relative performance is withheld. Compare DirectRidge with RecursiveRidge inside a selected dataset and horizon; retain both pooled WAPE and mean-origin WAPE with their original names.",
+      "limitations": "Cross-horizon changes can reflect changed cohorts as well as forecast distance. Annual scores alone cannot establish significance. Missing scores remain missing.",
+      "metricsTable": {
+        "id": "FR-HZ-METRICS",
+        "rows": [
+          {
+            "comparisonRule": "Identical complete_all_origins observations for the selected pair",
+            "field": "wape",
+            "meaning": "Pooled absolute error / pooled actual demand × 100"
+          },
+          {
+            "comparisonRule": "Selection quantity differs from pooled reporting WAPE; do not substitute",
+            "field": "mean_origin_wape",
+            "meaning": "Arithmetic mean of origin-level pooled WAPE"
+          },
+          {
+            "comparisonRule": "Counts must match within the selected horizon; no interpolation across horizons",
+            "field": "origins, stores, store_weeks",
+            "meaning": "Saved eligible test coverage"
+          },
+          {
+            "comparisonRule": "Do not treat overlapping targets as independent samples",
+            "field": "overlapping / nonoverlapping origins",
+            "meaning": "Forecast windows can share targets; disjoint coverage informs replication"
+          }
+        ],
+        "source": "forecast_horizons_data.py · SCOPE, METRICS, COUNTS and prepare_forecast_horizons",
+        "title": "Error and sample-coverage contract"
+      },
+      "objective": "Compare direct and recursive forecasts only where dataset, horizon, targets and eligible observations match.",
+      "protocol": "V2",
+      "selectionTable": {
+        "id": "FR-HZ-SELECTION",
+        "source": "forecast_horizons_data.py; research_overview_data.py · HORIZONS, METHODS",
+        "title": "Selected forecast configuration"
+      },
+      "sources": [
+        "Final manuscript notebook · §§2, 4.1 and 4.3",
+        "forecast_horizons_data.py · matched coverage validation",
+        "docs/FORECAST_HORIZONS.md · publication gate"
+      ],
+      "supportedHorizons": [
+        1,
+        4,
+        12,
+        26,
+        52
+      ]
+    }
+  },
+  "batch5": {
+    "stability": {
+      "checksTable": {
+        "id": "FR-NS-CHECKS",
+        "rows": [
+          {
+            "check": "Matched correction",
+            "requiredEvidence": "Pinned prior run, matching complete-row count and verified V1/V2 difference"
+          },
+          {
+            "check": "V3 FullControl",
+            "requiredEvidence": "Same saved complete-case reference as V2; retain original horizon and strategy"
+          },
+          {
+            "check": "Single-component removal",
+            "requiredEvidence": "Reference match, zero failed eligible rows and complete successful fraction before full-cohort scoring"
+          },
+          {
+            "check": "Invalid or missing configuration",
+            "requiredEvidence": "Unavailable result remains null; never display as zero error or as a successful run"
+          }
+        ],
+        "source": "numerical_stability_data.py · _ablation_scores and _matched_correction",
+        "title": "Conditions for a controlled numerical claim"
+      },
+      "componentsTable": {
+        "id": "FR-NS-COMPONENTS",
+        "rows": [
+          {
+            "configuration": "FullControl",
+            "meaning": "Reference pipeline with all safeguards"
+          },
+          {
+            "configuration": "NoLog",
+            "meaning": "Remove the log transformation"
+          },
+          {
+            "configuration": "NoStoreScale",
+            "meaning": "Remove store-level scaling"
+          },
+          {
+            "configuration": "NoStandardization",
+            "meaning": "Remove feature standardization"
+          },
+          {
+            "configuration": "NoUpperCap",
+            "meaning": "Remove historical upper-bound safeguard"
+          }
+        ],
+        "source": "research_overview_data.py · COMPONENTS; final manuscript notebook §3",
+        "title": "Saved preprocessing configurations"
+      },
+      "context": "The V1 → V2 comparison requires the pinned prior run, matched target keys, actuals and masks. V3 removes one component from FullControl while preserving the reference cohort.",
+      "datasets": [
+        {
+          "description": "Retail store sales benchmark; eligibility is frozen from development history. Not a warehouse shipment dataset.",
+          "id": "M5"
+        },
+        {
+          "description": "Retail grocery sales benchmark; eligible stores and complete cases follow the saved protocol. Not a warehouse shipment dataset.",
+          "id": "Favorita"
+        }
+      ],
+      "flow": [
+        {
+          "body": "Pin run and target population",
+          "title": "Frozen reference"
+        },
+        {
+          "body": "Correct numerics or remove one component",
+          "title": "Controlled change"
+        },
+        {
+          "body": "Complete rows, failures and success fraction",
+          "title": "Coverage check"
+        },
+        {
+          "body": "Matched WAPE and percentage-point delta",
+          "title": "Compare"
+        }
+      ],
+      "interpretation": "Observed WAPE changes describe these controlled saved comparisons. Attributing a change to a broader mechanism is an interpretation, not a new experiment. Single removals do not estimate component interactions.",
+      "limitations": "This is not a factorial design. A failed-row subset cannot be ranked against a full cohort. No error-distribution plot is published because row-level error arrays are not cleared.",
+      "objective": "Separate an observed matched numerical correction from the effect of removing one preprocessing component.",
+      "sources": [
+        "Final manuscript notebook · §4.1 Table 1 / Figures 3–4",
+        "numerical_stability_data.py · saved correction and ablation checks",
+        "research_overview_sources.json · matched, ablations pins"
+      ],
+      "supportedHorizons": [
+        1,
+        4,
+        12,
+        26,
+        52
+      ]
+    }
+  },
+  "batch6": {
+    "strategies": {
+      "context": "V3 reference benchmarking and R16 adapted meta-comparators are separate studies. A shared method name does not authorize a cross-protocol leaderboard.",
+      "datasets": [
+        {
+          "description": "Retail store sales benchmark; eligibility is frozen from development history. Not a warehouse shipment dataset.",
+          "id": "M5"
+        },
+        {
+          "description": "Retail grocery sales benchmark; eligible stores and complete cases follow the saved protocol. Not a warehouse shipment dataset.",
+          "id": "Favorita"
+        }
+      ],
+      "familiesTable": {
+        "id": "FR-MS-FAMILIES",
+        "rows": [
+          {
+            "rule": "Choose using development evidence for the forecast horizon",
+            "strategy": "HorizonOnly"
+          },
+          {
+            "rule": "Condition the development selection on horizon and regime",
+            "strategy": "HorizonRegime"
+          },
+          {
+            "rule": "Use the saved reference combination rules",
+            "strategy": "EqualWeight / SeasonalBlend"
+          },
+          {
+            "rule": "Choose convex combination weights from development windows",
+            "strategy": "DevConvexBlend"
+          },
+          {
+            "rule": "Lead-conditioned pooled boosting benchmark in V3",
+            "strategy": "DirectPooledHGB"
+          },
+          {
+            "rule": "Adapted meta-selection rules in R16; require sufficient eligible development windows",
+            "strategy": "MetaHardClassifier / MetaLossBlend"
+          }
+        ],
+        "source": "Final manuscript notebook §§3, 4.2, 6; model_strategies_data.py",
+        "title": "Candidate-selection rules"
+      },
+      "interpretation": "A strategy can rank differently when its eligible targets, development windows or aggregation criterion change. Compare scores only after aligning dataset, protocol, horizon and complete store-week cohort.",
+      "limitations": "The strategies are exploratory retrospective comparisons. A non-estimable meta-model has no score; it cannot be assigned the reference score or placed in a ranking. No independent or prospective superiority is established.",
+      "objective": "Explain how fixed references, combinations, regime selection and adapted meta-models are compared within their own experimental protocols.",
+      "protocolTable": {
+        "id": "FR-MS-PROTOCOL",
+        "source": "model_strategies_data.py · PROTOCOL_METHODS, _v3_scores and _r16_scores",
+        "title": "Selected experimental protocol"
+      },
+      "protocols": [
+        {
+          "candidates": [
+            "HorizonOnly",
+            "HorizonRegime",
+            "EqualWeight",
+            "SeasonalBlend",
+            "DevConvexBlend",
+            "DirectPooledHGB",
+            "DirectRidge",
+            "RecursiveRidge"
+          ],
+          "contexts": [
+            {
+              "dataset": "M5",
+              "rows": [
+                {
+                  "selectedDesign": "M5 / V3",
+                  "setting": "Dataset / protocol"
+                },
+                {
+                  "selectedDesign": "HorizonOnly, HorizonRegime, EqualWeight, SeasonalBlend, DevConvexBlend, DirectPooledHGB, DirectRidge, RecursiveRidge",
+                  "setting": "Candidates"
+                },
+                {
+                  "selectedDesign": "Frozen complete-case reference; R16 meta-models additionally require eligible development windows",
+                  "setting": "Eligibility"
+                },
+                {
+                  "selectedDesign": "Pooled WAPE on the protocol-specific complete store-week cohort",
+                  "setting": "Reporting metric"
+                },
+                {
+                  "selectedDesign": "No V3/R16 pooled ranking; no substitution for a missing score",
+                  "setting": "Comparison boundary"
+                }
+              ]
+            },
+            {
+              "dataset": "Favorita",
+              "rows": [
+                {
+                  "selectedDesign": "Favorita / V3",
+                  "setting": "Dataset / protocol"
+                },
+                {
+                  "selectedDesign": "HorizonOnly, HorizonRegime, EqualWeight, SeasonalBlend, DevConvexBlend, DirectPooledHGB, DirectRidge, RecursiveRidge",
+                  "setting": "Candidates"
+                },
+                {
+                  "selectedDesign": "Frozen complete-case reference; R16 meta-models additionally require eligible development windows",
+                  "setting": "Eligibility"
+                },
+                {
+                  "selectedDesign": "Pooled WAPE on the protocol-specific complete store-week cohort",
+                  "setting": "Reporting metric"
+                },
+                {
+                  "selectedDesign": "No V3/R16 pooled ranking; no substitution for a missing score",
+                  "setting": "Comparison boundary"
+                }
+              ]
+            }
+          ],
+          "id": "V3"
+        },
+        {
+          "candidates": [
+            "MetaHardClassifier",
+            "MetaLossBlend",
+            "HorizonOnly",
+            "HorizonRegime",
+            "EqualWeight",
+            "SeasonalBlend",
+            "DevConvexBlend"
+          ],
+          "contexts": [
+            {
+              "dataset": "M5",
+              "rows": [
+                {
+                  "selectedDesign": "M5 / R16",
+                  "setting": "Dataset / protocol"
+                },
+                {
+                  "selectedDesign": "MetaHardClassifier, MetaLossBlend, HorizonOnly, HorizonRegime, EqualWeight, SeasonalBlend, DevConvexBlend",
+                  "setting": "Candidates"
+                },
+                {
+                  "selectedDesign": "Frozen complete-case reference; R16 meta-models additionally require eligible development windows",
+                  "setting": "Eligibility"
+                },
+                {
+                  "selectedDesign": "Pooled WAPE on the protocol-specific complete store-week cohort",
+                  "setting": "Reporting metric"
+                },
+                {
+                  "selectedDesign": "No V3/R16 pooled ranking; no substitution for a missing score",
+                  "setting": "Comparison boundary"
+                }
+              ]
+            },
+            {
+              "dataset": "Favorita",
+              "rows": [
+                {
+                  "selectedDesign": "Favorita / R16",
+                  "setting": "Dataset / protocol"
+                },
+                {
+                  "selectedDesign": "MetaHardClassifier, MetaLossBlend, HorizonOnly, HorizonRegime, EqualWeight, SeasonalBlend, DevConvexBlend",
+                  "setting": "Candidates"
+                },
+                {
+                  "selectedDesign": "Frozen complete-case reference; R16 meta-models additionally require eligible development windows",
+                  "setting": "Eligibility"
+                },
+                {
+                  "selectedDesign": "Pooled WAPE on the protocol-specific complete store-week cohort",
+                  "setting": "Reporting metric"
+                },
+                {
+                  "selectedDesign": "No V3/R16 pooled ranking; no substitution for a missing score",
+                  "setting": "Comparison boundary"
+                }
+              ]
+            }
+          ],
+          "id": "R16"
+        }
+      ],
+      "sources": [
+        "Final manuscript notebook · §4.2 Table 2 / Figure 6 and §6 Figure 8",
+        "model_strategies_data.py · separate V3/R16 contracts",
+        "research_overview_sources.json · strategies, meta_scores and meta_coverage pins"
+      ]
+    },
+    "validation": {
+      "blockLengths": [
+        2,
+        4
+      ],
+      "context": "Saved paired inference uses disjoint-origin block resampling. V3 and R19 have separate comparison families. Estimates, intervals and multiplicity corrections must retain their original family and status.",
+      "datasets": [
+        {
+          "description": "Retail store sales benchmark; eligibility is frozen from development history. Not a warehouse shipment dataset.",
+          "id": "M5"
+        },
+        {
+          "description": "Retail grocery sales benchmark; eligible stores and complete cases follow the saved protocol. Not a warehouse shipment dataset.",
+          "id": "Favorita"
+        }
+      ],
+      "evidenceTable": {
+        "id": "FR-RV-EVIDENCE",
+        "rows": [
+          {
+            "doesNotEstablish": "A fresh independent execution or predictive validity",
+            "establishes": "Saved bytes, schema and recorded aggregates match their pinned artifacts",
+            "evidence": "A · Artifact verification"
+          },
+          {
+            "doesNotEstablish": "Independent reproduction; a missing engine fingerprint remains a limitation",
+            "establishes": "An existing workflow or artifact calculation can be replayed under recorded conditions",
+            "evidence": "B · Workflow replay"
+          },
+          {
+            "currentClaim": "Not established by the saved local replay receipt",
+            "establishes": "A separately constructed experiment reproduces the scientific result",
+            "evidence": "C · Independent reproduction"
+          },
+          {
+            "currentClaim": "Not established by these retrospective artifacts",
+            "establishes": "Frozen rules are evaluated on future observations unavailable during development",
+            "evidence": "D · Prospective validation"
+          }
+        ],
+        "source": "Final manuscript validation discussion; research_validation_data.py · evidence contract",
+        "title": "What each kind of validation establishes"
+      },
+      "families": [
+        "V3",
+        "R19"
+      ],
+      "interpretation": "Negative paired WAPE difference favors the named method only under the saved method-minus-comparator convention. Statistical significance requires an estimable interval and the correct adjusted primary-family p-value.",
+      "limitations": "Research limitations: retrospective inspection, limited temporal replication at long horizons, dependent forecast windows, pointwise intervals, source-specific publication restrictions, and incomplete independent/prospective validation. Matching local artifacts alone does not resolve these limitations.",
+      "objective": "Separate statistical uncertainty from artifact integrity, workflow replay, independent reproduction and prospective validation.",
+      "protocolTable": {
+        "id": "FR-RV-PROTOCOL",
+        "rows": [
+          {
+            "item": "Bootstrap",
+            "protocol": "Paired disjoint-origin blocks; 5,000 draws; block length 2 primary and 4 sensitivity"
+          },
+          {
+            "item": "Multiplicity",
+            "protocol": "Holm adjustment within the full estimable primary block-2 family; V3 and R19 separate"
+          },
+          {
+            "item": "Interval interpretation",
+            "protocol": "Pointwise 95% intervals are not simultaneous family coverage"
+          },
+          {
+            "item": "Replication threshold",
+            "protocol": "At least 12 disjoint origins and at least 6 blocks before interval estimation"
+          },
+          {
+            "item": "Unavailable inference",
+            "protocol": "Insufficient temporal replication and unestimable forecast pairs are distinct from non-significance"
+          },
+          {
+            "item": "Leakage prevention",
+            "protocol": "Past-only features; development targets end before outer evaluation; selection rules frozen before outer scoring"
+          },
+          {
+            "item": "Rolling evaluation",
+            "protocol": "Later origins may use actuals observed since earlier origins; this is not leakage if available at the new origin"
+          }
+        ],
+        "source": "research_validation_data.py · _validated_inference; final manuscript notebook §§2–3, 4.3, 6",
+        "title": "Inference and leakage safeguards"
+      },
+      "sources": [
+        "Final manuscript notebook · §4.3 Figure 7 and §6 R19",
+        "research_validation_data.py · family, interval and coverage checks",
+        "validation_evidence.json · private curated replay receipt"
+      ]
+    }
+  },
+  "evidencePolicy": "public-only",
+  "experiments": [
+    {
+      "baselineId": "rolling-overall-naive",
+      "cohort": "2016 · 51 matched weeks · 2016-01-10 to 2016-12-25",
+      "id": "rolling",
+      "informationRule": "Weekly origins; lag inputs update with earlier observed demand. RF and XGBoost warehouse forecasts are summed; SARIMA is fitted to total demand. Every score targets the same total-demand series.",
+      "label": "Rolling one week",
+      "metrics": [
+        "wape",
+        "mae",
+        "rmse"
+      ],
+      "models": [
+        {
+          "id": "rolling-warehouse-xgboost-aggregated",
+          "label": "Warehouse XGBoost - Aggregated",
+          "scores": {
+            "mae": 2388657.2,
+            "rmse": 2906799.96,
+            "wape": 12.48
+          }
+        },
+        {
+          "id": "rolling-warehouse-rf-aggregated",
+          "label": "Warehouse RF - Aggregated",
+          "scores": {
+            "mae": 2453888.05,
+            "rmse": 3007074.58,
+            "wape": 12.82
+          }
+        },
+        {
+          "id": "rolling-overall-sarima-refined-rolling",
+          "label": "Overall SARIMA Refined - Rolling",
+          "scores": {
+            "mae": 2498419.1,
+            "rmse": 3066525.79,
+            "wape": 13.05
+          }
+        },
+        {
+          "id": "rolling-overall-random-forest",
+          "label": "Overall Random Forest",
+          "scores": {
+            "mae": 2506270.58,
+            "rmse": 3119686.7,
+            "wape": 13.09
+          }
+        },
+        {
+          "id": "rolling-overall-xgboost",
+          "label": "Overall XGBoost",
+          "scores": {
+            "mae": 2599348.55,
+            "rmse": 3202567.03,
+            "wape": 13.58
+          }
+        },
+        {
+          "id": "rolling-overall-arima-rolling",
+          "label": "Overall ARIMA - Rolling",
+          "scores": {
+            "mae": 2611795.77,
+            "rmse": 3199690.02,
+            "wape": 13.65
+          }
+        },
+        {
+          "id": "rolling-overall-sarima-initial-rolling",
+          "label": "Overall SARIMA Initial - Rolling",
+          "scores": {
+            "mae": 3186280.28,
+            "rmse": 3989249.71,
+            "wape": 16.65
+          }
+        },
+        {
+          "id": "rolling-overall-seasonal-naive",
+          "label": "Overall Seasonal Naive",
+          "scores": {
+            "mae": 3549307.02,
+            "rmse": 4366689.93,
+            "wape": 18.54
+          }
+        },
+        {
+          "id": "rolling-overall-naive",
+          "label": "Overall Naive",
+          "scores": {
+            "mae": 3637302.57,
+            "rmse": 4667577.84,
+            "wape": 19.0
+          }
+        }
+      ],
+      "source": "Main report §5.1/Table 1; weekly cell[645]; common_model_comparison.csv (selected score columns only). 51 matched 2016 total-demand weeks; weekly origins with observed-history updates.",
+      "summaries": {
+        "mae": {
+          "absoluteReductionPP": null,
+          "baseline": 3637302.57,
+          "best": 2388657.2,
+          "bestModelId": "rolling-warehouse-xgboost-aggregated",
+          "relativeReduction": 34.33
+        },
+        "rmse": {
+          "absoluteReductionPP": null,
+          "baseline": 4667577.84,
+          "best": 2906799.96,
+          "bestModelId": "rolling-warehouse-xgboost-aggregated",
+          "relativeReduction": 37.72
+        },
+        "wape": {
+          "absoluteReductionPP": 6.52,
+          "baseline": 19.0,
+          "best": 12.48,
+          "bestModelId": "rolling-warehouse-xgboost-aggregated",
+          "relativeReduction": 34.32
+        }
+      }
+    },
+    {
+      "baselineId": "annual-seasonal-naive",
+      "cohort": "2016 · 52 weeks · total order demand",
+      "id": "annual",
+      "informationRule": "Single origin at the end of 2015; forecast weeks 2016-01-03 to 2016-12-25 using pre-2016 history. Retrospective annual experiment; separate from weekly updates.",
+      "label": "Fixed-origin annual",
+      "metrics": [
+        "wape",
+        "mae",
+        "rmse"
+      ],
+      "models": [
+        {
+          "id": "annual-timesfm-3-0",
+          "label": "TimesFM 3.0",
+          "scores": {
+            "mae": 2338909.1,
+            "rmse": 2918049.09,
+            "wape": 12.35
+          }
+        },
+        {
+          "id": "annual-ets",
+          "label": "ETS",
+          "scores": {
+            "mae": 2438165.23,
+            "rmse": 2992016.95,
+            "wape": 12.87
+          }
+        },
+        {
+          "id": "annual-sarimax",
+          "label": "SARIMAX",
+          "scores": {
+            "mae": 2665392.55,
+            "rmse": 3283772.14,
+            "wape": 14.07
+          }
+        },
+        {
+          "id": "annual-refined-sarima",
+          "label": "Refined SARIMA",
+          "scores": {
+            "mae": 2665428.35,
+            "rmse": 3283849.23,
+            "wape": 14.08
+          }
+        },
+        {
+          "id": "annual-seasonal-naive",
+          "label": "Seasonal Naive",
+          "scores": {
+            "mae": 3550721.48,
+            "rmse": 4353584.14,
+            "wape": 18.75
+          }
+        },
+        {
+          "id": "annual-prophet",
+          "label": "Prophet",
+          "scores": {
+            "mae": 3760871.54,
+            "rmse": 4445108.13,
+            "wape": 19.86
+          }
+        },
+        {
+          "id": "annual-n-beats",
+          "label": "N-BEATS",
+          "scores": {
+            "mae": 4019328.04,
+            "rmse": 4670975.39,
+            "wape": 21.22
+          }
+        },
+        {
+          "id": "annual-n-hits",
+          "label": "N-HiTS",
+          "scores": {
+            "mae": 4250090.92,
+            "rmse": 5005617.4,
+            "wape": 22.44
+          }
+        }
+      ],
+      "source": "Academic presentation slide 10; README_summary.md, Full-Year Model Comparison; full_year_model_comparison.csv. End-2015 origin; 52 total-demand weeks, 2016-01-03 through 2016-12-25.",
+      "summaries": {
+        "mae": {
+          "absoluteReductionPP": null,
+          "baseline": 3550721.48,
+          "best": 2338909.1,
+          "bestModelId": "annual-timesfm-3-0",
+          "relativeReduction": 34.13
+        },
+        "rmse": {
+          "absoluteReductionPP": null,
+          "baseline": 4353584.14,
+          "best": 2918049.09,
+          "bestModelId": "annual-timesfm-3-0",
+          "relativeReduction": 32.97
+        },
+        "wape": {
+          "absoluteReductionPP": 6.4,
+          "baseline": 18.75,
+          "best": 12.35,
+          "bestModelId": "annual-timesfm-3-0",
+          "relativeReduction": 34.13
+        }
+      }
+    },
+    {
+      "baselineId": "m5-seasonal-naive",
+      "cohort": "Separate retail sales · 10 stores · final 52 weeks · 520 store-weeks",
+      "id": "m5",
+      "informationRule": "Chronological last-52-week holdout; lag features use earlier observed sales. This is a rolling one-week prediction task within the test segment, not a 52-step fixed-origin forecast. Exact calendar test dates are not recorded in the reporting export.",
+      "label": "M5 retail replication",
+      "metrics": [
+        "wape"
+      ],
+      "models": [
+        {
+          "id": "m5-seasonal-naive",
+          "label": "Seasonal Naive",
+          "scores": {
+            "wape": 10.99
+          }
+        },
+        {
+          "id": "m5-xgboost",
+          "label": "XGBoost",
+          "scores": {
+            "wape": 4.57
+          }
+        }
+      ],
+      "source": "Main report §5.4; academic presentation slide 17; weekly notebook cells 1315, 1336; m5_external_validation.csv",
+      "summaries": {
+        "wape": {
+          "absoluteReductionPP": 6.42,
+          "baseline": 10.99,
+          "best": 4.57,
+          "bestModelId": "m5-xgboost",
+          "relativeReduction": 58.42
+        }
+      }
+    },
+    {
+      "baselineId": "recursive-seasonal-naive",
+      "cohort": "Early 2016 · 3 eligible warehouses · 36 warehouse-weeks",
+      "id": "recursive",
+      "informationRule": "Origin at end of 2015; 2016-01-03 to 2016-03-20. Earlier predictions feed later lags. Warehouse J is excluded. Pooled warehouse-week WAPE; this cohort differs from the rolling total-demand comparison.",
+      "label": "Recursive 12 weeks",
+      "metrics": [
+        "wape"
+      ],
+      "models": [
+        {
+          "id": "recursive-seasonal-naive",
+          "label": "Seasonal Naive",
+          "scores": {
+            "wape": 70.62
+          }
+        },
+        {
+          "id": "recursive-xgboost",
+          "label": "XGBoost",
+          "scores": {
+            "wape": 59.39
+          }
+        }
+      ],
+      "source": "Main report §6; weekly notebook cell 1407; recursive_12_week_backtest_summary.csv, Horizon_Weeks=12",
+      "summaries": {
+        "wape": {
+          "absoluteReductionPP": 11.23,
+          "baseline": 70.62,
+          "best": 59.39,
+          "bestModelId": "recursive-xgboost",
+          "relativeReduction": 15.9
+        }
+      }
+    }
+  ],
+  "overview": {
+    "alerts": {
+      "captured": 24,
+      "cohort": "2016 · empirical-interval upper-bound alerts · original warehouse-specific training-demand P90 threshold (margin 1.00) · 207 warehouse-weeks.",
+      "falseAlerts": 178,
+      "observations": 207,
+      "precision": 11.88,
+      "recall": 100.0,
+      "source": "Main report §5.3, paragraph 91; weekly notebook cells[771], [774], [781–784], [787]",
+      "triggered": 202
+    },
+    "baselineWape": 19.0,
+    "bestWape": 12.48,
+    "cohort": "2016 · 51 matched weeks · 2016-01-10 to 2016-12-25",
+    "dataset": {
+      "categories": 33,
+      "name": "Historical Product Demand",
+      "period": "2012–2016 complete modeling years",
+      "products": 2160,
+      "records": 1048575,
+      "warehouses": 4
+    },
+    "improvementPP": 6.52,
+    "informationRule": "Weekly origins; lag inputs update with earlier observed demand. RF and XGBoost warehouse forecasts are summed; SARIMA is fitted to total demand. Every score targets the same total-demand series.",
+    "interval": {
+      "cohort": "Empirical intervals around XGBoost warehouse forecasts · errors calibrated on 2015, evaluated retrospectively in 2016 · 207 warehouse-weeks.",
+      "covered": 188,
+      "observations": 207,
+      "observed": 90.82,
+      "source": "Main report §5.3; academic presentation slide 15; weekly notebook cells[748], [754–756], [764], [767], [822]; separate quantile method: cell[825]",
+      "target": 90.0,
+      "warehouses": [
+        {
+          "coverage": 78.85,
+          "name": "A",
+          "observations": 52
+        },
+        {
+          "coverage": 86.54,
+          "name": "C",
+          "observations": 52
+        },
+        {
+          "coverage": 100.0,
+          "name": "J",
+          "observations": 51
+        },
+        {
+          "coverage": 98.08,
+          "name": "S",
+          "observations": 52
+        }
+      ]
+    },
+    "models": [
+      {
+        "id": "rolling-overall-naive",
+        "label": "Naive",
+        "wape": 19.0
+      },
+      {
+        "id": "rolling-overall-sarima-refined-rolling",
+        "label": "SARIMA",
+        "wape": 13.05
+      },
+      {
+        "id": "rolling-warehouse-rf-aggregated",
+        "label": "Random Forest",
+        "wape": 12.82
+      },
+      {
+        "id": "rolling-warehouse-xgboost-aggregated",
+        "label": "XGBoost",
+        "wape": 12.48
+      }
+    ],
+    "source": "Main report §5.1, Table 1; weekly notebook cell 645; common_model_comparison.csv",
+    "weeks": 51
+  },
+  "phase8": {
+    "ablationChanges": [
+      {
+        "changePP": 0.0,
+        "label": "Full XGBoost"
+      },
+      {
+        "changePP": 2.03,
+        "label": "Without Lag-52"
+      },
+      {
+        "changePP": 0.03,
+        "label": "Without rolling features"
+      },
+      {
+        "changePP": 0.48,
+        "label": "Without category identity"
+      },
+      {
+        "changePP": 0.66,
+        "label": "Without calendar features"
+      }
+    ],
+    "annual": {
+      "pooled": [
+        {
+          "mae": 2649230.73,
+          "model": "ETS",
+          "rmse": 3317032.48,
+          "wape": 12.79
+        },
+        {
+          "mae": 2781844.7,
+          "model": "TimesFM 3.0",
+          "rmse": 3718454.15,
+          "wape": 13.43
+        },
+        {
+          "mae": 2819035.22,
+          "model": "Seasonal Naive",
+          "rmse": 3609975.57,
+          "wape": 13.61
+        }
+      ],
+      "pooledSource": "Weekly cells[701–702]; timesfm_historical_pooled_summary.csv. 2014–2015 pooled retrospective WAPE, 104 weeks/model; not an arithmetic average of annual WAPE.",
+      "yearly": [
+        {
+          "forecastWeeks": 52,
+          "mae": 2543928.67,
+          "model": "TimesFM 3.0",
+          "rmse": 3603694.22,
+          "trainWeeks": 104,
+          "wape": 12.44,
+          "year": 2014
+        },
+        {
+          "forecastWeeks": 52,
+          "mae": 2686561.42,
+          "model": "ETS",
+          "rmse": 3360438.17,
+          "trainWeeks": 104,
+          "wape": 13.14,
+          "year": 2014
+        },
+        {
+          "forecastWeeks": 52,
+          "mae": 2839482.63,
+          "model": "Seasonal Naive",
+          "rmse": 3576906.52,
+          "trainWeeks": 104,
+          "wape": 13.88,
+          "year": 2014
+        },
+        {
+          "forecastWeeks": 52,
+          "mae": 2611900.04,
+          "model": "ETS",
+          "rmse": 3273051.21,
+          "trainWeeks": 156,
+          "wape": 12.46,
+          "year": 2015
+        },
+        {
+          "forecastWeeks": 52,
+          "mae": 2798587.81,
+          "model": "Seasonal Naive",
+          "rmse": 3642744.42,
+          "trainWeeks": 156,
+          "wape": 13.35,
+          "year": 2015
+        },
+        {
+          "forecastWeeks": 52,
+          "mae": 3019760.73,
+          "model": "TimesFM 3.0",
+          "rmse": 3829776.82,
+          "trainWeeks": 156,
+          "wape": 14.4,
+          "year": 2015
+        }
+      ],
+      "yearlySource": "Weekly cells[701–702]; timesfm_historical_yearly_results.csv. Fixed annual origins preceding 2014/2015; 52 target weeks per year/model. ETS configuration selected on these same folds."
+    },
+    "families": {
+      "id": "FR-OV-MODELS",
+      "rows": [
+        {
+          "family": "DirectRidge",
+          "role": "Separate direct horizon targets; future targets unavailable at the origin"
+        },
+        {
+          "family": "RecursiveRidge",
+          "role": "One-step forecasts fed back into subsequent steps"
+        },
+        {
+          "family": "V3 references",
+          "role": "HorizonOnly, HorizonRegime, EqualWeight, SeasonalBlend, DevConvexBlend and DirectPooledHGB"
+        },
+        {
+          "family": "R16 adapted meta-models",
+          "role": "MetaHardClassifier and MetaLossBlend; eligibility requires sufficient development windows"
+        }
+      ],
+      "source": "model_strategies_data.py · PROTOCOL_METHODS; final notebook manuscript §§3, 4, 6",
+      "title": "Model families"
+    },
+    "questions": {
+      "id": "FR-OV-QUESTIONS",
+      "rows": [
+        {
+          "boundary": "Within-horizon matched observations; no common cohort assumed across horizons",
+          "design": "V2 DirectRidge versus RecursiveRidge at 1, 4, 12, 26 and 52 weeks",
+          "question": "Does horizon change relative error?"
+        },
+        {
+          "boundary": "Correction and ablation are different experiments",
+          "design": "Matched V1 → V2 correction; separate V3 single-component removals",
+          "question": "Which safeguards affect numerical behavior?"
+        },
+        {
+          "boundary": "Development selection and outer evaluation remain distinct",
+          "design": "V3 reference strategies; separate R16 meta-comparators",
+          "question": "Can adaptive selection improve forecasts?"
+        },
+        {
+          "boundary": "Replay, independent reproduction and prospective validation are separate claims",
+          "design": "V3 and R19 paired block-bootstrap families; frozen-artifact verification",
+          "question": "How strong is the evidence?"
+        }
+      ],
+      "source": "Final notebook manuscript §§2–6; research_overview_data.py",
+      "title": "Questions and experimental design"
+    }
+  },
+  "provenance": {
+    "sourceVersion": "Frozen authored reporting v1",
+    "sources": [
+      {
+        "name": "capstone_summary.json",
+        "sha256": "2aa25925c09a72ddb7f6797c9487d03fd29c63438ed29cad187a5cc29345aa04"
+      },
+      {
+        "name": "final_research_methods.json",
+        "sha256": "c22b52714eeeb9c61f32047ef53f2874915189997a630c69784aada32ebdadde"
+      },
+      {
+        "name": "manifest.json",
+        "sha256": "cfc07a3f785c3fe84db7e908267736bf39932925160b9032558dd7a56786d2d5"
+      },
+      {
+        "name": "warehouse_operations.json",
+        "sha256": "02c6711997082bb4ef2e0213f69ea66c519e9a4d12b332ec5e7df3d2ff599302"
+      }
+    ]
+  },
+  "research": {
+    "context": "M5 and Favorita are retail sales benchmarks. They are separate from the original Rutgers MITA Historical Product Demand warehouse experiment and do not measure warehouse shipments.",
+    "datasets": [
+      {
+        "description": "Retail store sales benchmark; eligibility is frozen from development history. Not a warehouse shipment dataset.",
+        "id": "M5"
+      },
+      {
+        "description": "Retail grocery sales benchmark; eligible stores and complete cases follow the saved protocol. Not a warehouse shipment dataset.",
+        "id": "Favorita"
+      }
+    ],
+    "limitations": "Retrospective development included prior inspection. Two retail datasets do not establish warehouse-operational transfer, realized savings, independent reproduction or prospective reliability.",
+    "question": "Study how forecast horizon, numerical safeguards and model-selection rules affect retrospective store-level retail forecasting.",
+    "workstreams": [
+      {
+        "design": [
+          {
+            "body": "Use observations available at the origin",
+            "title": "Forecast origin"
+          },
+          {
+            "body": "Predict the horizon target from origin information",
+            "title": "Direct path"
+          },
+          {
+            "body": "Predict one step and feed it into later steps",
+            "title": "Recursive path"
+          },
+          {
+            "body": "Intersect complete observations within the horizon",
+            "title": "Evaluation mask"
+          }
+        ],
+        "evidence": "methodology-only",
+        "id": "forecast-horizons",
+        "interpretation": "Without cleared error values, relative performance is withheld. Compare DirectRidge with RecursiveRidge inside a selected dataset and horizon; retain both pooled WAPE and mean-origin WAPE with their original names.",
+        "limitations": "Cross-horizon changes can reflect changed cohorts as well as forecast distance. Annual scores alone cannot establish significance. Missing scores remain missing.",
+        "question": "Compare direct and recursive forecasts only where dataset, horizon, targets and eligible observations match.",
+        "references": [
+          "Final manuscript notebook · §§2, 4.1 and 4.3",
+          "forecast_horizons_data.py · matched coverage validation",
+          "docs/FORECAST_HORIZONS.md · publication gate"
+        ],
+        "title": "Forecast Horizons"
+      },
+      {
+        "design": [
+          {
+            "body": "Pin run and target population",
+            "title": "Frozen reference"
+          },
+          {
+            "body": "Correct numerics or remove one component",
+            "title": "Controlled change"
+          },
+          {
+            "body": "Complete rows, failures and success fraction",
+            "title": "Coverage check"
+          },
+          {
+            "body": "Matched WAPE and percentage-point delta",
+            "title": "Compare"
+          }
+        ],
+        "evidence": "methodology-only",
+        "id": "numerical-stability",
+        "interpretation": "Observed WAPE changes describe these controlled saved comparisons. Attributing a change to a broader mechanism is an interpretation, not a new experiment. Single removals do not estimate component interactions.",
+        "limitations": "This is not a factorial design. A failed-row subset cannot be ranked against a full cohort. No error-distribution plot is published because row-level error arrays are not cleared.",
+        "question": "Separate an observed matched numerical correction from the effect of removing one preprocessing component.",
+        "references": [
+          "Final manuscript notebook · §4.1 Table 1 / Figures 3–4",
+          "numerical_stability_data.py · saved correction and ablation checks",
+          "research_overview_sources.json · matched, ablations pins"
+        ],
+        "title": "Numerical Stability"
+      },
+      {
+        "design": [
+          {
+            "body": "Ridge and protocol-specific references",
+            "title": "Candidates"
+          },
+          {
+            "body": "Eligible historical windows only",
+            "title": "Development"
+          },
+          {
+            "body": "Horizon, regime or meta-model rule",
+            "title": "Freeze selection"
+          },
+          {
+            "body": "Matched protocol-specific complete rows",
+            "title": "Outer evaluation"
+          }
+        ],
+        "evidence": "methodology-only",
+        "id": "model-strategies",
+        "interpretation": "A strategy can rank differently when its eligible targets, development windows or aggregation criterion change. Compare scores only after aligning dataset, protocol, horizon and complete store-week cohort.",
+        "limitations": "The strategies are exploratory retrospective comparisons. A non-estimable meta-model has no score; it cannot be assigned the reference score or placed in a ranking. No independent or prospective superiority is established.",
+        "question": "Explain how fixed references, combinations, regime selection and adapted meta-models are compared within their own experimental protocols.",
+        "references": [
+          "Final manuscript notebook · §4.2 Table 2 / Figure 6 and §6 Figure 8",
+          "model_strategies_data.py · separate V3/R16 contracts",
+          "research_overview_sources.json · strategies, meta_scores and meta_coverage pins"
+        ],
+        "title": "Model Strategies"
+      },
+      {
+        "design": [
+          {
+            "body": "Record hashes and schemas",
+            "title": "Freeze artifacts"
+          },
+          {
+            "body": "Same targets and eligible observations",
+            "title": "Pair forecasts"
+          },
+          {
+            "body": "Preserve temporal dependence",
+            "title": "Resample blocks"
+          },
+          {
+            "body": "Coverage, multiplicity and evidence type",
+            "title": "Interpret limits"
+          }
+        ],
+        "evidence": "methodology-only",
+        "id": "research-validation",
+        "interpretation": "Negative paired WAPE difference favors the named method only under the saved method-minus-comparator convention. Statistical significance requires an estimable interval and the correct adjusted primary-family p-value.",
+        "limitations": "retrospective inspection, limited temporal replication at long horizons, dependent forecast windows, pointwise intervals, source-specific publication restrictions, and incomplete independent/prospective validation. Matching local artifacts alone does not resolve these limitations.",
+        "question": "Separate statistical uncertainty from artifact integrity, workflow replay, independent reproduction and prospective validation.",
+        "references": [
+          "Final manuscript notebook · §4.3 Figure 7 and §6 R19",
+          "research_validation_data.py · family, interval and coverage checks",
+          "validation_evidence.json · private curated replay receipt"
+        ],
+        "title": "Research Validation"
+      }
+    ]
+  },
+  "schemaVersion": 8
+}

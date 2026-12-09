@@ -119,6 +119,7 @@ SOURCE_FILES = frozenset({
     'reports/professional_ui_v2_report.md',
     'reports/professional_ui_v2_release_readiness.md',
     'reports/render_deployment_readiness.md',
+    'reports/analytics_workspace_redesign_report.md',
     'requirements.txt',
     'research_overview.py',
     'research_overview_data.py',
@@ -137,6 +138,65 @@ SOURCE_FILES = frozenset({
     'warehouse.py',
     'warehouse_data.py',
     'warehouse_reporting.py',
+    'frontend/.gitignore',
+    'frontend/DATA_CONTRACT.md',
+    'frontend/PILOT_REVIEW.md',
+    'frontend/MIGRATION_ROADMAP.md',
+    'frontend/BATCH1_REPORT.md',
+    'frontend/BATCH2_REPORT.md',
+    'frontend/BATCH3_REPORT.md',
+    'frontend/BATCH4_REPORT.md',
+    'frontend/BATCH5_REPORT.md',
+    'frontend/BATCH6_REPORT.md',
+    'frontend/INTEGRATED_QA_REPORT.md',
+    'frontend/FEATURE_PARITY_MATRIX.md',
+    'frontend/RESEARCH_INTEGRITY_REPORT.md',
+    'frontend/ACCESSIBILITY_QA.md',
+    'frontend/LINUX_HOSTING_VALIDATION.md',
+    'frontend/RENDER_READINESS_ASSESSMENT.md',
+    'frontend/REMAINING_ISSUES.md',
+    'frontend/components/strategies.tsx',
+    'frontend/components/validation.tsx',
+    'frontend/components/research-evidence.tsx',
+    'frontend/components/stability.tsx',
+    'frontend/components/horizons.tsx',
+    'frontend/components/outlook.tsx',
+    'frontend/components/planning.tsx',
+    'frontend/components/reliability-evidence.tsx',
+    'frontend/components/analytical.tsx',
+    'frontend/components/explorer.tsx',
+    'frontend/components/reliability.tsx',
+    'frontend/components/foundation.tsx',
+    'frontend/components/trends.tsx',
+    'frontend/README.md',
+    'frontend/app/globals.css',
+    'frontend/app/layout.tsx',
+    'frontend/app/page.tsx',
+    'frontend/components/models.tsx',
+    'frontend/components/legacy-evidence.tsx',
+    'frontend/tests/test_phase8.py',
+    'frontend/PHASE8_REPORT.md',
+    'frontend/PHASE8_FEATURE_PARITY.md',
+    'frontend/HOSTING.md',
+    'frontend/ARCHITECTURE.md',
+    'frontend/GITHUB_INTEGRATION.md',
+    'docs/images/warehouse-iq-next-overview.jpg',
+    'docs/images/warehouse-iq-next-mobile-models.jpg',
+    'frontend/components/overview.tsx',
+    'frontend/components/research.tsx',
+    'frontend/components/ui.tsx',
+    'frontend/components/workspace.tsx',
+    'frontend/export_public_data.py',
+    'frontend/lib/contracts.ts',
+    'frontend/next-env.d.ts',
+    'frontend/next.config.ts',
+    'frontend/package-lock.json',
+    'frontend/package.json',
+    'frontend/public/brand-mark.svg',
+    'frontend/public/data/pilot.json',
+    'frontend/scripts/audit_artifact.py',
+    'frontend/tests/test_public_export.py',
+    'frontend/tsconfig.json',
 })
 GENERATED = frozenset({".venv","__pycache__",".pytest_cache",".render-preview"})
 
@@ -144,7 +204,7 @@ GENERATED = frozenset({".venv","__pycache__",".pytest_cache",".render-preview"})
 def verify_source(root=ROOT):
     """Refuse a checkout containing files outside this reviewed public source tree."""
     root = root.resolve()
-    directories = {PurePosixPath(name).parent.as_posix() for name in SOURCE_FILES} - {"."}
+    directories = {p.as_posix() for name in SOURCE_FILES for p in PurePosixPath(name).parents} - {"."}
     present = set()
 
     def visit(directory):
@@ -154,12 +214,17 @@ def verify_source(root=ROOT):
                 continue
             if path.is_symlink() or getattr(path,"is_junction",lambda:False)():
                 raise ValueError(f"Linked source entry: {name}")
+            # Frontend build caches are a separate subproject, never Python runtime inputs.
+            if path.is_dir() and name in {"frontend/node_modules", "frontend/.next", "frontend/out"}:
+                continue
+            if path.is_file() and name == "frontend/tsconfig.tsbuildinfo":
+                continue
             if path.is_dir() and path.name in GENERATED:
                 continue
             if name in directories and path.is_dir():
                 visit(path)
             elif name in SOURCE_FILES and path.is_file():
-                if name == 'docs/images/research-overview.jpg':
+                if name in {'docs/images/research-overview.jpg','docs/images/warehouse-iq-next-overview.jpg','docs/images/warehouse-iq-next-mobile-models.jpg'}:
                     raw=path.read_bytes()
                     if not raw.startswith(b'\xff\xd8') or len(raw)>2000000:raise ValueError('Invalid reviewed screenshot')
                     errors=[]

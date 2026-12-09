@@ -1,15 +1,23 @@
-# AI Warehouse Shipment Forecasting
+# Warehouse IQ
+
+**AI Warehouse Shipment Forecasting — original research title**
 
 **Supply Chain Forecasting & Decision Intelligence**
 Capstone & Advanced Research Platform
 
-A Streamlit research platform for historical warehouse order-demand forecasting and a separate advanced retail-forecasting extension. Start with the main findings, then select the experiment, warehouse or methodological detail you want to inspect.
+An enterprise research analytics workspace for historical warehouse order-demand forecasting and a separate advanced retail extension. The local thirteen-page Next.js frontend preserves the original Python research engine and Streamlit application.
 
 [Existing live application](https://ai-warehouse-shipment-forecasting.onrender.com/) · [Repository](https://github.com/hyuntaepark-gh/Ai-Warehouse-Shipment-Forecasting) · [Professional UI/UX 2.0 report](reports/professional_ui_v2_report.md)
 
-**Release status:** this redesign is prepared on `enhancement/professional-ui-v2` for GitHub review. The public service was restored after the previous failed release. Its current deployed SHA and error logs have not been verified for this redesign. No new production release is claimed.
+**Current status:** all six migration batches are accepted locally. Phase 8 restores missing approved public exhibits and validates local compatibility. Independent production cutover remains **NO-GO** pending actual hosting/release verification and remaining workflow/accessibility acceptance. No Next.js production deployment is claimed.
 
-![Actual local redesigned Overview](docs/images/research-overview.jpg)
+[Frontend quick start](frontend/README.md) · [Architecture](frontend/ARCHITECTURE.md) · [Phase 8 readiness report](frontend/PHASE8_REPORT.md) · [Feature parity](frontend/PHASE8_FEATURE_PARITY.md) · [Hosting and rollback gate](frontend/HOSTING.md)
+
+The authenticated Phase 7 Render assessment established the original Python 3.11 runtime failure; it is a dated snapshot, not a claim of a fresh Phase 8 production inspection. Original Streamlit screenshots and research documentation below remain preserved.
+
+![Warehouse IQ Next.js executive workspace](docs/images/warehouse-iq-next-overview.jpg)
+
+The screenshot shows the locally validated Next.js workspace. The live service remains the preserved Streamlit application. See [GitHub integration scope](frontend/GITHUB_INTEGRATION.md) for the protected-file boundary and validation of the published tree.
 
 ## Research problem and data
 
@@ -42,7 +50,7 @@ The original category means, unfavorable 2015 comparison, recursive errors and s
 
 Each analytical page prioritizes one view. Select secondary evidence when needed; expand exact tables and sources. Overview’s **Complete research record** retains all original result panels and methodological detail. All 28 original chart datasets remain reachable. Controls do not retrain models or invent missing demand traces.
 
-Direct links use validated native Streamlit query parameters, such as `?page=model-performance`, `?page=warehouse-explorer` and `?page=research-validation`. Refresh and browser history retain destinations; invalid identifiers safely fall back to Overview.
+The preserved Streamlit application uses validated native query parameters, such as `?page=model-performance`, `?page=warehouse-explorer` and `?page=research-validation`. Refresh and browser history retain destinations; invalid identifiers safely fall back to Overview.
 
 ## Methods and evaluation
 
@@ -61,10 +69,11 @@ flowchart LR
   U[Shared research UI] --> R
 ```
 
-Python 3.12.10, Streamlit, Plotly, pandas and NumPy. No new dependency was added for this redesign. `deployment/linux-constraints.txt` pins the Linux environment. Research training/checkpoint dependencies are outside the web runtime.
+The frontend uses pinned Next.js, React and TypeScript packages; see frontend/package-lock.json. The preserved companion uses Python, Streamlit, Plotly, pandas and NumPy. Phase 8 validates Python 3.12.10 on Windows and Python 3.11.18 in Linux. Repository constraints describe an intended pinned environment, not proof of the current Render environment. Research training/checkpoint dependencies remain outside the public runtime.
 
 ```text
-app.py                       Public-only dispatcher
+frontend/                    Thirteen-page Next.js workspace, public exporter, tests and current QA docs
+app.py                       Preserved Streamlit public-only dispatcher
 navigation.py                13 routes, sidebar and validated direct links
 research_ui.py               Workspace tokens, original icons, KPIs, charts, sortable tables and disclosure
 assets/brand-mark.svg         Original warehouse / forecast vector logo and favicon
@@ -118,11 +127,11 @@ The report distinguishes the emulated Linux validation actually executed from an
 
 The light workspace and dark navigation rail use local system fonts and original vector icons. Full dark appearance is not implemented; no custom theme toggle is provided.
 
-The app reproduces approved reporting views; it does not reproduce the entire research by retraining. Raw records, dated targets/predictions/intervals, private notebooks, original exports, SHAP magnitudes and restricted advanced empirical outputs are excluded. Evidence tables support local row ordering without export. No browser downloads or static-file serving are enabled. Existing independent CFS/service/commit approval requirements are unchanged.
+The app reproduces approved reporting views; it does not reproduce the entire research by retraining. Raw records, dated targets/predictions/intervals, private notebooks, original exports, SHAP magnitudes and restricted advanced empirical outputs are excluded. Evidence tables support local row ordering without export. The preserved Streamlit app enables no browser downloads or static-file serving. Next.js publishes only its allowlisted static frontend artifact and public presentation JSON. Existing independent CFS/service/commit approval requirements are unchanged.
 
 The source scan is not a historical secret/distribution certification. Reachable repository history needs owner review before expanding distribution. Full research-environment/checkpoint reproduction, prospective operational validation and interval-width/threshold sensitivity remain limitations.
 
-`render.yaml` is unchanged. Its declarations do not prove the settings of an existing Render service. Authenticated logs and deployed-commit verification are deferred until release preparation; the earlier production failure’s exact cause remains unknown. About this research displays only a validated supplied source SHA and public manifest fingerprint; unavailable revision metadata is stated explicitly.
+render.yaml is unchanged. Its declarations do not prove effective service settings. The authenticated Phase 7 assessment verified the deployed SHA at that time and confirmed the original unguarded Path.is_junction call on Python 3.11. Phase 8 fixes a separate non-runtime package-helper occurrence and validates compatibility locally. Actual frontend-host configuration, CDN/security headers and release rollback remain unverified; no fresh Phase 8 production inspection or deployment is claimed. See frontend/RENDER_READINESS_ASSESSMENT.md and frontend/HOSTING.md.
 
 Do not merge or deploy this branch without review and approval. See the [Professional UI/UX 2.0 report](reports/professional_ui_v2_report.md) and [previous release/recovery record](reports/production_release_report.md).
 
