@@ -60,7 +60,8 @@ def require_authorization(record, profile, target, plan, spec_hash):
 def validate_package(package, plan):
     """Validate only the data overlay, without reading from other directories."""
     root = package.resolve(strict=True)
-    if package.is_symlink() or package.is_junction() or not root.is_dir():
+    if (package.absolute() != root or package.is_symlink()
+            or getattr(package, "is_junction", lambda: False)() or not root.is_dir()):
         raise ValueError("The package must be a directory.")
     present = set()
     for path in root.rglob("*"):

@@ -18,3 +18,10 @@ final_research_exports/
 local_research_sources/
 *.pem
 *.key
+
+# Local QA exports and authenticated operational evidence are never source.
+/qa-artifacts/
+/review-packages/
+/.render/
+*.log
+*.zip
